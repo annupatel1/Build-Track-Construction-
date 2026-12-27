@@ -84,7 +84,7 @@ export default function NewProject() {
             <div className="relative mb-3">
               <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search by name or city')}
-                className="h-10 w-full rounded-xl border border-ink-200 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+                className="h-10 w-full rounded-xl border border-field pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
             </div>
             {!contractors ? <div className="flex justify-center py-6"><Spinner /></div>
               : contractors.length === 0 ? <p className="py-6 text-center text-sm text-ink-500">{t('No contractors found')}</p>
@@ -93,7 +93,7 @@ export default function NewProject() {
                   {contractors.map((c) => (
                     <li key={c.id}>
                       <button type="button" onClick={() => setSelected(c)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left ${selected?.id === c.id ? 'border-brand-500 bg-brand-50' : 'border-ink-200 hover:bg-ink-50'}`}>
+                        className={`flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left ${selected?.id === c.id ? 'border-brand-500 bg-brand-50' : 'border-field hover:bg-ink-50'}`}>
                         <span className="min-w-0">
                           <span className="block truncate font-medium text-ink-900">{c.name}</span>
                           <span className="block truncate text-xs text-ink-500">{c.address}</span>

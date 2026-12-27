@@ -37,7 +37,7 @@ export default function EngineerDirectory() {
         <div className="relative mb-3">
           <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-400" />
           <input value={filters.q} onChange={set('q')} placeholder={t('Search name, skill or city')}
-            className="h-10 w-full rounded-xl border border-ink-200 bg-white pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            className="h-10 w-full rounded-xl border border-field bg-white pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Input label={t('City')} value={filters.city} onChange={set('city')} placeholder={t('Any city')} />

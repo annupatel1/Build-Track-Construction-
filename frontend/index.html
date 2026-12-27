@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#138680" />
+    <meta name="theme-color" content="#b84718" />
     <meta
       name="description"
       content="BuildTrack is a modern construction management platform for house owners, contractors, labour and engineers — projects, attendance, wages, materials, progress and AI safety audits in one place."
@@ -23,7 +23,31 @@
       name="twitter:description"
       content="Run construction sites end to end: labour, attendance, wages, materials, progress and AI-powered safety checks."
     />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-terracotta.svg" />
+    <script>
+      // Apply the palette before first paint. Keep in sync with src/lib/theme.js.
+      ;(function () {
+        var themes = {
+          teal: { color: '#138680', icon: '/favicon.svg' },
+          terracotta: { color: '#b84718', icon: '/favicon-terracotta.svg' },
+        }
+        var pick = function (value) {
+          if (typeof value !== 'string') return null
+          var key = value.trim().toLowerCase()
+          return Object.prototype.hasOwnProperty.call(themes, key) ? key : null
+        }
+        var stored = null
+        var param = null
+        try { stored = window.localStorage.getItem('cm_theme') } catch (e) {}
+        try { param = new URLSearchParams(window.location.search).get('theme') } catch (e) {}
+        var theme = pick(param) || pick(stored) || pick('__COLOR_THEME__') || 'terracotta'
+        document.documentElement.setAttribute('data-theme', theme)
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', themes[theme].color)
+        var icon = document.querySelector('link[rel="icon"]')
+        if (icon) icon.setAttribute('href', themes[theme].icon)
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

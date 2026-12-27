@@ -3,7 +3,41 @@
 @theme {
   --font-sans: "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
 
-  /* Charcoal neutrals */
+  /* Warm terracotta + ivory palette (default).
+     The previous teal/charcoal palette is preserved verbatim in the
+     :root[data-theme="teal"] block below so the UI can be reverted with
+     VITE_COLOR_THEME=teal or ?theme=teal without touching components. */
+
+  /* Warm charcoal neutrals */
+  --color-ink-50: #fdfcf9;
+  --color-ink-100: #f1ece5;
+  --color-ink-200: #e7e0d7;
+  --color-ink-300: #c4b8a8;
+  --color-ink-400: #9c8f7f;
+  --color-ink-500: #756a5e;
+  --color-ink-600: #54504a;
+  --color-ink-700: #3e3a35;
+  --color-ink-800: #33312e;
+  --color-ink-900: #292826;
+
+  /* Terracotta brand */
+  --color-brand-50: #fff6e8;
+  --color-brand-100: #fce7d0;
+  --color-brand-200: #f5c8a0;
+  --color-brand-300: #ffa366;
+  --color-brand-400: #e76f2e;
+  --color-brand-500: #bf5019;
+  --color-brand-600: #b84718;
+  --color-brand-700: #9e3a10;
+  --color-brand-800: #7e2f0d;
+  --color-brand-900: #5b2109;
+
+  /* Form-control boundary: >=3:1 against light surfaces */
+  --color-field: #948675;
+}
+
+/* Legacy teal palette: exact pre-terracotta values for one-flag rollback. */
+:root[data-theme="teal"] {
   --color-ink-50: #f6f7f8;
   --color-ink-100: #eceff0;
   --color-ink-200: #dce0e2;
@@ -15,7 +49,6 @@
   --color-ink-800: #2a3034;
   --color-ink-900: #1e2326;
 
-  /* Teal accent */
   --color-brand-50: #eaf7f6;
   --color-brand-100: #cdeceb;
   --color-brand-200: #9fdad7;
@@ -26,6 +59,8 @@
   --color-brand-700: #0f6b66;
   --color-brand-800: #0d5450;
   --color-brand-900: #0b3f3c;
+
+  --color-field: #dce0e2;
 }
 
 html, body, #root { height: 100%; }

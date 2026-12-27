@@ -217,7 +217,7 @@ export default function Landing() {
                 <Link
                   to="/register"
                   state={{ from }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-900/30 hover:bg-brand-400"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-900/30 hover:bg-brand-700"
                 >
                   Start with the pilot
                   <ArrowRight className="h-4 w-4" />
@@ -440,7 +440,7 @@ export default function Landing() {
                 <Link
                   to="/register"
                   state={{ from }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-400"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700"
                 >
                   Try it in the app
                   <ArrowRight className="h-4 w-4" />
@@ -603,7 +603,7 @@ export default function Landing() {
               <Link
                 to="/register"
                 state={{ from }}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-400"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700"
               >
                 Create your account
                 <ArrowRight className="h-4 w-4" />

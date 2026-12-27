@@ -119,7 +119,7 @@ export default function AssignLabourModal({ open, onClose, project, projects = [
           <div className="relative mb-2">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-400" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search by name or city')}
-              className="h-10 w-full rounded-xl border border-ink-200 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+              className="h-10 w-full rounded-xl border border-field pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
           </div>
           {!list ? <div className="flex justify-center py-4"><Spinner /></div>
             : list.length === 0 ? <p className="py-4 text-center text-sm text-ink-500">{t('No labour found')}</p>
@@ -130,7 +130,7 @@ export default function AssignLabourModal({ open, onClose, project, projects = [
                   return (
                     <li key={l.id}>
                       <button type="button" disabled={already} onClick={() => setPicked(l)}
-                        className={`flex w-full items-center justify-between gap-3 rounded-xl border p-2.5 text-left disabled:opacity-50 ${picked?.id === l.id ? 'border-brand-500 bg-brand-50' : 'border-ink-200 hover:bg-ink-50'}`}>
+                        className={`flex w-full items-center justify-between gap-3 rounded-xl border p-2.5 text-left disabled:opacity-50 ${picked?.id === l.id ? 'border-brand-500 bg-brand-50' : 'border-field hover:bg-ink-50'}`}>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium text-ink-900">{l.name}</span>
                           <span className="block truncate text-xs text-ink-500">

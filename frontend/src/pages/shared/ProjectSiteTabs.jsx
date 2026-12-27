@@ -475,7 +475,7 @@ export function TasksTab({ project, tasks = [], milestones = [], engineers = [],
                   <div className="flex flex-wrap items-center gap-2">
                     {canChangeStatus ? (
                       <select value={task.status} onChange={(e) => changeStatus(task, e.target.value)}
-                        className="h-8 rounded-lg border border-ink-200 bg-white px-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+                        className="h-8 rounded-lg border border-field bg-white px-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
                         {options('taskStatus').map((status) => (
                           <option key={status} value={status}>{t(LABELS.taskStatus[status])}</option>
                         ))}

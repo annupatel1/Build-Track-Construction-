@@ -140,7 +140,7 @@ export default function ProjectDetail() {
           )}
           {canManageStatus ? (
             <select value={project.status} onChange={(e) => changeStatus(e.target.value)}
-              className="h-10 rounded-xl border border-ink-200 bg-white px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-400">
+              className="h-10 rounded-xl border border-field bg-white px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-400">
               {options('projectStatus').map((s) => <option key={s} value={s}>{t(LABELS.projectStatus[s])}</option>)}
             </select>
           ) : <StatusBadge group="projectStatus" value={project.status} />}

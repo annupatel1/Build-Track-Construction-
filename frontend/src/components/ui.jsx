@@ -7,8 +7,8 @@ export const cx = (...a) => a.filter(Boolean).join(' ')
 /* ---------- Buttons ---------- */
 const BTN = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-400',
-  secondary: 'bg-white text-ink-800 border border-ink-200 hover:bg-ink-50 focus-visible:ring-ink-300',
-  ghost: 'text-ink-700 hover:bg-ink-100 focus-visible:ring-ink-300',
+  secondary: 'bg-white text-ink-800 border border-field hover:bg-ink-50 focus-visible:ring-ink-400',
+  ghost: 'text-ink-700 hover:bg-ink-100 focus-visible:ring-ink-400',
   danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-300',
 }
 const BTN_SIZE = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 text-base' }
@@ -56,7 +56,7 @@ export function Input({ label, hint, error, className, prefix, ...rest }) {
           </span>
         )}
         <input
-          className={cx(fieldBase, 'h-11', error ? 'border-red-400' : 'border-ink-200', prefix && 'pl-10')}
+          className={cx(fieldBase, 'h-11', error ? 'border-red-400' : 'border-field', prefix && 'pl-10')}
           {...rest}
         />
       </div>
@@ -67,7 +67,7 @@ export function Input({ label, hint, error, className, prefix, ...rest }) {
 export function Select({ label, hint, error, className, children, ...rest }) {
   return (
     <Field label={label} hint={hint} error={error} className={className}>
-      <select className={cx(fieldBase, 'h-11', error ? 'border-red-400' : 'border-ink-200')} {...rest}>
+      <select className={cx(fieldBase, 'h-11', error ? 'border-red-400' : 'border-field')} {...rest}>
         {children}
       </select>
     </Field>
@@ -79,7 +79,7 @@ export function Textarea({ label, hint, error, className, ...rest }) {
     <Field label={label} hint={hint} error={error} className={className}>
       <textarea
         rows={3}
-        className={cx(fieldBase, 'py-2.5', error ? 'border-red-400' : 'border-ink-200')}
+        className={cx(fieldBase, 'py-2.5', error ? 'border-red-400' : 'border-field')}
         {...rest}
       />
     </Field>

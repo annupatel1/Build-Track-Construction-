@@ -99,6 +99,7 @@ services:
         VITE_AI_URL: ${VITE_AI_URL:-http://localhost:8000}
         VITE_AI_API_KEY: ${VITE_AI_API_KEY:-}
         VITE_SUPPORT_EMAIL: ${VITE_SUPPORT_EMAIL:-support@your-domain.example}
+        VITE_COLOR_THEME: ${VITE_COLOR_THEME:-terracotta}
     restart: unless-stopped
     depends_on:
       backend:

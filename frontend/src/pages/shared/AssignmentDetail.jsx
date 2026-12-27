@@ -188,7 +188,7 @@ function MarkAttendance({ assignment, attendance, onDone }) {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {options('attendance').map((s) => (
               <button key={s} type="button" onClick={() => setStatus(s)}
-                className={`h-11 rounded-xl border text-sm font-medium transition-colors ${status === s ? ATT_STYLE[s] : 'border-ink-200 bg-white text-ink-600 hover:bg-ink-50'}`}>
+                className={`h-11 rounded-xl border text-sm font-medium transition-colors ${status === s ? ATT_STYLE[s] : 'border-field bg-white text-ink-600 hover:bg-ink-50'}`}>
                 {t(LABELS.attendance[s])}
               </button>
             ))}

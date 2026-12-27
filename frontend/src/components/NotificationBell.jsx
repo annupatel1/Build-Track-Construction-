@@ -89,7 +89,7 @@ export default function NotificationBell() {
         onClick={toggle}
         aria-label={t('Notifications')}
         aria-expanded={open}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-700 hover:bg-ink-50"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-field bg-white text-ink-700 hover:bg-ink-50"
       >
         <Bell className="h-4 w-4" />
         {unread > 0 && (

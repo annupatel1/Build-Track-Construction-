@@ -189,6 +189,7 @@ Run production with `SPRING_PROFILES_ACTIVE=prod`. The app refuses to start with
 | `VITE_AI_URL` | FastAPI AI base URL |
 | `VITE_AI_API_KEY` | Optional shared key for the AI service |
 | `VITE_SUPPORT_EMAIL` | Support inbox shown on legal pages |
+| `VITE_COLOR_THEME` | `terracotta` (default) or `teal` (legacy); `?theme=teal` previews the legacy palette |
 
 ### AI service
 

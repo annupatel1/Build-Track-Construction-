@@ -49,7 +49,7 @@ export default function Requirements() {
         <div className="relative mb-4 max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-400" />
           <input value={city} onChange={(e) => setCity(e.target.value)} placeholder={t('Filter by city, e.g. Indore')}
-            className="h-10 w-full rounded-xl border border-ink-200 bg-white pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+            className="h-10 w-full rounded-xl border border-field bg-white pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
         </div>
       )}
 

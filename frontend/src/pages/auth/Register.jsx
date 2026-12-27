@@ -58,7 +58,7 @@ export default function Register() {
             {ROLES.map(({ id, icon: Icon, title, text }) => (
               <button key={id} type="button" onClick={() => setForm((f) => ({ ...f, roleName: id }))}
                 className={`flex flex-col items-center rounded-xl border p-3 text-center transition-colors ${
-                  form.roleName === id ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-ink-200 bg-white hover:bg-ink-50'}`}>
+                  form.roleName === id ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-field bg-white hover:bg-ink-50'}`}>
                 <Icon className={`h-6 w-6 ${form.roleName === id ? 'text-brand-600' : 'text-ink-500'}`} />
                 <span className="mt-1.5 text-sm font-medium text-ink-900">{t(title)}</span>
                 <span className="mt-0.5 hidden text-[11px] leading-tight text-ink-500 sm:block">{t(text)}</span>

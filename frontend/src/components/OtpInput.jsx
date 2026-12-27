@@ -46,7 +46,7 @@ export default function OtpInput({ value, onChange, disabled }) {
           maxLength={1}
           disabled={disabled}
           aria-label={`Digit ${i + 1}`}
-          className="h-12 w-11 rounded-xl border border-ink-200 bg-white text-center text-xl font-semibold text-ink-900
+          className="h-12 w-11 rounded-xl border border-field bg-white text-center text-xl font-semibold text-ink-900
                      focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400 sm:h-14 sm:w-12"
         />
       ))}
