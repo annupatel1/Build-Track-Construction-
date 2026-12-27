@@ -138,7 +138,7 @@ export default function Login() {
           <p className="text-center text-sm text-ink-600">{t('Enter the 6-digit code sent to')} <b>{sentTo || identifier}</b></p>
           <OtpInput value={otp} onChange={setOtp} />
           {import.meta.env.DEV && (
-            <p className="text-center text-xs text-ink-400">Dev mode: the code is printed in the backend console.</p>
+            <p className="text-center text-xs text-ink-500">Dev mode: the code is printed in the backend console.</p>
           )}
           <Button type="submit" size="lg" className="w-full" loading={busy} disabled={otp.length !== 6}>{t('Verify and log in')}</Button>
           <div className="text-center text-sm">

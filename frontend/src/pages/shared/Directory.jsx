@@ -5,6 +5,7 @@ import api, { errorMessage } from '../../lib/api'
 import { useT } from '../../i18n/LanguageContext'
 import { initials } from '../../lib/format'
 import CallButton from '../../components/Contact'
+import ContractorBrowser from '../../components/ContractorBrowser'
 import { Button, Card, EmptyState, ErrorState, PageHeader, PageLoader } from '../../components/ui'
 
 /** Searchable list of contractors (for owners) or labourers (for contractors). */
@@ -25,7 +26,7 @@ function Directory({ endpoint, title, subtitle, emptyText, renderAction }) {
 
   return (
     <>
-      <PageHeader title={title} subtitle={subtitle} />
+      <PageHeader title={title} subtitle={subtitle} backTo="/" />
       <div className="relative mb-4 max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search by name or city')}
@@ -59,13 +60,14 @@ function Directory({ endpoint, title, subtitle, emptyText, renderAction }) {
 export function Contractors() {
   const { t } = useT()
   return (
-    <Directory
-      endpoint="/api/directory/contractors"
-      title={t('Find contractors')}
-      subtitle={t('Call a contractor, then start a project with them')}
-      emptyText={t('No contractors have registered in this area yet.')}
-      renderAction={(p) => <Link to={`/projects/new?contractor=${p.id}`}><Button size="sm">{t('Start project')}</Button></Link>}
-    />
+    <>
+      <PageHeader
+        title={t('Find contractors')}
+        subtitle={t('Filter by city, work type and budget. Call or WhatsApp contractors directly.')}
+        backTo="/"
+      />
+      <ContractorBrowser />
+    </>
   )
 }
 

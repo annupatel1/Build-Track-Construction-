@@ -39,4 +39,8 @@ public class Attendance {
     @Column(precision = 6, scale = 2)
     BigDecimal overtimeHours;
 
+    /** Contractor, supervisor or admin who last marked this attendance row. */
+    @ManyToOne
+    User markedBy;
+
 }

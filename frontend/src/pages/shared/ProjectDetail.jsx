@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Banknote, HardHat, MapPin, PencilRuler, Receipt, TrendingUp, Trash2, UserPlus, Wallet } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Banknote, HardHat, MapPin, PencilRuler, Receipt, TrendingUp, Trash2, UserCheck, UserPlus, Wallet } from 'lucide-react'
 import api, { errorMessage } from '../../lib/api'
 import useFetch from '../../hooks/useFetch'
 import { useAuth } from '../../context/AuthContext'
@@ -11,10 +11,11 @@ import { formatDate, formatINR, formatNumber } from '../../lib/format'
 import { projectFinance, wageSummary } from '../../lib/calc'
 import CallButton from '../../components/Contact'
 import StatusBadge from '../../components/Status'
-import { Alert, Button, Card, ErrorState, PageLoader, Progress, Row, StatCard, Tabs } from '../../components/ui'
+import { Alert, Button, Card, ErrorState, Input, Modal, PageLoader, Progress, Row, StatCard, Tabs } from '../../components/ui'
 import { ExpensesTab, LabourTab, PaymentsTab } from './ProjectTabs'
 import { MaterialsTab } from './ProjectMaterialsTab'
 import { IssuesTab, MilestonesTab, ProgressTab, SiteSnapshot, TasksTab } from './ProjectSiteTabs'
+import ProjectAttendanceTab from './ProjectAttendanceTab'
 
 const get = (url) => api.get(url).then((r) => r.data)
 
@@ -24,29 +25,34 @@ export default function ProjectDetail() {
   const { t } = useT()
   const toast = useToast()
   const role = user.roleName
-  const canViewSite = role === 'HOUSE_OWNER' || role === 'CONTRACTOR' || role === 'ENGINEER' || role === 'ADMIN'
-  const canViewFinance = role === 'HOUSE_OWNER' || role === 'CONTRACTOR' || role === 'ADMIN'
+  const canViewSite = ['HOUSE_OWNER', 'CONTRACTOR', 'ENGINEER', 'SUPERVISOR', 'ADMIN'].includes(role)
+  const canViewFinance = ['HOUSE_OWNER', 'CONTRACTOR', 'ADMIN'].includes(role)
   const canViewEngineers = canViewFinance
+  const canManageSupervisors = ['HOUSE_OWNER', 'CONTRACTOR', 'ADMIN'].includes(role)
   const canInviteEngineers = role === 'HOUSE_OWNER' || role === 'CONTRACTOR'
   const isEngineer = role === 'ENGINEER'
-  const [tab, setTab] = useState('overview')
+  const isSupervisor = role === 'SUPERVISOR'
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState(params.get('tab') || 'overview')
+  const [supervisorOpen, setSupervisorOpen] = useState(false)
 
   const { data, loading, error, reload } = useFetch(async () => {
     const project = await get(`/api/projects/${id}`)
     if (!canViewSite) return { project }
 
-    const [progressReports, tasks, milestones, issues, stockLedger, materialRequests] = await Promise.all([
+    const [progressReports, tasks, milestones, issues, stockLedger, materialRequests, supervisors] = await Promise.all([
       get(`/api/projects/${id}/progress-reports`),
       get(`/api/projects/${id}/tasks`),
       get(`/api/projects/${id}/milestones`),
       get(`/api/projects/${id}/issues`),
       get(`/api/projects/${id}/stock-ledger`),
       get(`/api/projects/${id}/material-requests`),
+      get(`/api/projects/${id}/supervisors`).catch(() => []),
     ])
 
     if (!canViewFinance) {
       return {
-        project, progressReports, tasks, milestones, issues, stockLedger, materialRequests,
+        project, progressReports, tasks, milestones, issues, stockLedger, materialRequests, supervisors,
       }
     }
 
@@ -68,7 +74,7 @@ export default function ProjectDetail() {
     }
     return {
       project, progressReports, tasks, milestones, issues, stockLedger, materialRequests,
-      payments, expenses, assignments, wages, engineers, suppliers, purchaseOrders,
+      payments, expenses, assignments, wages, engineers, supervisors, suppliers, purchaseOrders,
     }
   }, [id, role, canViewSite, canViewFinance, canViewEngineers])
 
@@ -78,7 +84,7 @@ export default function ProjectDetail() {
   const {
     project, progressReports = [], tasks = [], milestones = [], issues = [],
     stockLedger = null, materialRequests = [], suppliers = [], purchaseOrders = [],
-    payments = [], expenses = [], assignments = [], wages = [], engineers = [],
+    payments = [], expenses = [], assignments = [], wages = [], engineers = [], supervisors = [],
   } = data
   const fin = projectFinance(project, payments, expenses, wages)
   const canManageStatus = role === 'HOUSE_OWNER' || role === 'CONTRACTOR'
@@ -98,6 +104,9 @@ export default function ProjectDetail() {
 
   const tabs = [{ id: 'overview', label: t('Overview') }]
   if (canViewSite) {
+    tabs.push({ id: 'attendance', label: t('Attendance') })
+  }
+  if (canViewSite) {
     tabs.push(
       { id: 'progress', label: `${t('Progress')} (${progressReports.length})` },
       { id: 'tasks', label: `${t('Tasks')} (${openTasks})` },
@@ -112,6 +121,15 @@ export default function ProjectDetail() {
       { id: 'expenses', label: t('Expenses') },
       { id: 'payments', label: t('Payments') },
     )
+  }
+
+  const removeSupervisor = async (member) => {
+    if (!window.confirm(t('Remove {name} as supervisor?', { name: member.name }))) return
+    try {
+      await api.delete(`/api/projects/${id}/supervisors/${member.membershipId}`)
+      toast.success(t('Supervisor removed'))
+      reload()
+    } catch (err) { toast.error(errorMessage(err)) }
   }
 
   const removeEngineer = async (member) => {
@@ -208,8 +226,48 @@ export default function ProjectDetail() {
               </div>
               {role === 'LABOUR' && <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-500"><HardHat className="h-4 w-4" /> {t('You are working on this site')}</p>}
               {isEngineer && <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-500"><PencilRuler className="h-4 w-4" /> {t('You are an engineer on this project')}</p>}
+              {isSupervisor && <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-500"><UserCheck className="h-4 w-4" /> {t('You are a supervisor on this project')}</p>}
             </Card>
           </div>
+
+
+          {canViewSite && (
+            <Card className="p-4">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-semibold text-ink-900">{t('Site supervisors')} ({supervisors.length})</h3>
+                  <p className="mt-0.5 text-xs text-ink-500">{t('Supervisors can mark day-to-day attendance for this site.')}</p>
+                </div>
+                {canManageSupervisors && (
+                  <Button size="sm" variant="secondary" onClick={() => setSupervisorOpen(true)}>
+                    <UserPlus className="h-4 w-4" /> {t('Add supervisor')}
+                  </Button>
+                )}
+              </div>
+              {supervisors.length === 0 ? (
+                <p className="text-sm text-ink-500">{t('No supervisor assigned yet.')}</p>
+              ) : (
+                <div className="divide-y divide-ink-100">
+                  {supervisors.map((member) => (
+                    <div key={member.membershipId} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-ink-900">{member.name}</p>
+                        <p className="truncate text-xs text-ink-500">+91 {member.phone}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CallButton phone={member.phone} label={t('Call')} />
+                        {canManageSupervisors && (
+                          <Button size="sm" variant="ghost" onClick={() => removeSupervisor(member)} aria-label={t('Remove supervisor')}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          )}
 
           {canViewEngineers && (
             <Card className="p-4">
@@ -245,9 +303,15 @@ export default function ProjectDetail() {
           {isEngineer && (
             <Alert tone="info">{t('Financial details are hidden. You can write progress reports, update tasks assigned to you, and raise or comment on site issues.')}</Alert>
           )}
+          {isSupervisor && (
+            <Alert tone="info">{t('Financial details are hidden. Open the Attendance tab to mark daily muster roll for the workers on this site.')}</Alert>
+          )}
         </div>
       )}
 
+      {tab === 'attendance' && canViewSite && (
+        <ProjectAttendanceTab project={project} canMark={['CONTRACTOR', 'SUPERVISOR', 'ADMIN'].includes(role)} />
+      )}
       {tab === 'progress' && canViewSite && (
         <ProgressTab project={project} reports={progressReports} role={role} onChange={reload} />
       )}
@@ -267,7 +331,67 @@ export default function ProjectDetail() {
       {tab === 'labour' && canViewFinance && <LabourTab project={project} assignments={assignments} role={role} onChange={reload} />}
       {tab === 'expenses' && canViewFinance && <ExpensesTab project={project} expenses={expenses} role={role} onChange={reload} />}
       {tab === 'payments' && canViewFinance && <PaymentsTab project={project} payments={payments} fin={fin} role={role} onChange={reload} />}
+
+      <AddSupervisorModal open={supervisorOpen} onClose={() => setSupervisorOpen(false)} projectId={project.id}
+        onDone={reload} />
     </>
+  )
+}
+
+
+function AddSupervisorModal({ open, onClose, projectId, onDone }) {
+  const { t } = useT()
+  const toast = useToast()
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      setName('')
+      setPhone('')
+      setError('')
+    }
+  }, [open])
+
+  const submit = async () => {
+    setError('')
+    const digits = phone.replace(/\D/g, '').slice(-10)
+    if (!name.trim()) return setError(t('Supervisor name is required'))
+    if (digits.length !== 10) return setError(t('Enter a valid 10-digit mobile number'))
+    setBusy(true)
+    try {
+      await api.post(`/api/projects/${projectId}/supervisors`, { name: name.trim(), phone: digits })
+      toast.success(t('Supervisor assigned'))
+      onDone()
+      onClose()
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} title={t('Assign site supervisor')}
+      footer={(
+        <>
+          <Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button>
+          <Button onClick={submit} loading={busy}>{t('Assign supervisor')}</Button>
+        </>
+      )}>
+      <div className="space-y-3">
+        {error && <Alert>{error}</Alert>}
+        <p className="text-sm text-ink-600">
+          {t('The supervisor can log in with this mobile number and mark attendance only for projects assigned to them.')}
+        </p>
+        <Input label={t('Supervisor name')} value={name} onChange={(e) => setName(e.target.value)}
+          placeholder="Ramesh Patel" autoFocus />
+        <Input label={t('Mobile number')} value={phone} onChange={(e) => setPhone(e.target.value)}
+          prefix="+91" inputMode="numeric" maxLength={14} placeholder="98765 43210" />
+      </div>
+    </Modal>
   )
 }
 

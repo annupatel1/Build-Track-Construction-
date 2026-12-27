@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { AlertCircle, Inbox, Loader2, X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { AlertCircle, ArrowLeft, Inbox, Loader2, X } from 'lucide-react'
 import { useT } from '../i18n/LanguageContext'
 
 export const cx = (...a) => a.filter(Boolean).join(' ')
@@ -136,14 +137,43 @@ export function StatCard({ label, value, icon: Icon, tone = 'brand', sub }) {
   )
 }
 
-export function PageHeader({ title, subtitle, actions }) {
+export function BackButton({ to, label, className }) {
+  const navigate = useNavigate()
+  const { t } = useT()
+  const handleClick = () => {
+    if (to) {
+      navigate(to)
+      return
+    }
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1)
+    else navigate('/')
+  }
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-xl font-semibold text-ink-900 sm:text-2xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-ink-500">{subtitle}</p>}
+    <button
+      type="button"
+      onClick={handleClick}
+      className={cx(
+        'inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 -ml-2 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400',
+        className,
+      )}
+    >
+      <ArrowLeft className="h-4 w-4" />
+      {t(label || 'Back')}
+    </button>
+  )
+}
+
+export function PageHeader({ title, subtitle, actions, backTo, backLabel }) {
+  return (
+    <div className="mb-5">
+      {backTo && <div className="mb-2"><BackButton to={backTo} label={backLabel} /></div>}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold text-ink-900 sm:text-2xl">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm text-ink-500">{subtitle}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   )
 }

@@ -50,6 +50,7 @@ export default function MyLabour() {
       <PageHeader
         title={t('My labour')}
         subtitle={t('Every worker on your sites, with daily rate, advance and pending money')}
+        backTo="/"
         actions={<Button onClick={() => setAssignOpen(true)}><Plus className="h-4 w-4" /> {t('Add labour')}</Button>}
       />
 

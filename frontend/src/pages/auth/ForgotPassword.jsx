@@ -67,7 +67,7 @@ export default function ForgotPassword() {
           </p>
           <OtpInput value={otp} onChange={setOtp} />
           {import.meta.env.DEV && (
-            <p className="text-center text-xs text-ink-400">Dev mode: the code is printed in the backend console.</p>
+            <p className="text-center text-xs text-ink-500">Dev mode: the code is printed in the backend console.</p>
           )}
           <Input label={t('New password')} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
             minLength={8} autoComplete="new-password" required hint={t('At least 8 characters')} />

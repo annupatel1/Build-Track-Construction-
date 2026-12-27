@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, ClipboardList, MapPin, Plus, Ruler, Search } from 'lucide-react'
+import { CalendarDays, ClipboardList, MapPin, Plus, Ruler, Search, Users } from 'lucide-react'
 import api, { errorMessage } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -42,6 +42,7 @@ export default function Requirements() {
       <PageHeader
         title={isOwner ? t('My requirements') : t('Open requirements')}
         subtitle={isOwner ? t('Work you have posted for contractors') : t('Find construction work near you and call the owner')}
+        backTo="/"
         actions={isOwner && <Link to="/requirements/new"><Button><Plus className="h-4 w-4" /> {t('Post requirement')}</Button></Link>}
       />
 
@@ -73,7 +74,12 @@ export default function Requirements() {
               {r.description && <p className="mt-3 text-sm text-ink-600">{r.description}</p>}
               <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink-100 pt-3">
                 {isOwner
-                  ? (r.status === 'OPEN' ? <Button variant="secondary" size="sm" onClick={() => close(r.id)}>{t('Close requirement')}</Button> : <span />)
+                  ? (r.status === 'OPEN' ? (
+                    <span className="flex flex-wrap gap-2">
+                      <Link to={`/requirements/${r.id}/contractors`}><Button size="sm"><Users className="h-4 w-4" /> {t('Find contractors')}</Button></Link>
+                      <Button variant="secondary" size="sm" onClick={() => close(r.id)}>{t('Close requirement')}</Button>
+                    </span>
+                  ) : <span />)
                   : <span className="min-w-0 truncate text-sm text-ink-600">{r.houseOwner.name}</span>}
                 {!isOwner && <CallButton phone={r.houseOwner.phone} label={t('Call owner')} />}
               </div>

@@ -33,4 +33,10 @@ public class ContractorProfile {
     String pincode;
     boolean isAvailable;
 
+    /** Comma-separated ContractorService names chosen by the contractor. */
+    String services;
+
+    int teamSize;
+    int completedProjects;
+
 }

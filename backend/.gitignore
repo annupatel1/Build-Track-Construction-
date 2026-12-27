@@ -1,7 +1,7 @@
 target/
 .idea/
 *.iml
-.mvn/
-!.mvn/wrapper/maven-wrapper.jar
+# Keep the Maven wrapper config so ./mvnw works in a fresh clone.
+.mvn/wrapper/maven-wrapper.jar
 .DS_Store
 *.log

@@ -1,7 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
-  Brain,
   Building2,
   CalendarCheck,
   Camera,
@@ -10,6 +9,7 @@ import {
   Hammer,
   Home,
   IndianRupee,
+  MessageSquare,
   Package,
   PencilRuler,
   ShieldCheck,
@@ -21,6 +21,8 @@ import {
 } from 'lucide-react'
 import Logo from '../../components/Logo'
 import LegalLinks from '../../components/LegalLinks'
+import AssistantWidget from '../../components/AssistantWidget'
+import CostEstimator from '../../components/CostEstimator'
 import { SUPPORT_EMAIL } from '../../config'
 
 const features = [
@@ -45,9 +47,9 @@ const features = [
     text: 'Log daily progress, tasks, milestones, issues and site photos so the whole team works from the same status.',
   },
   {
-    icon: Brain,
-    title: 'AI site intelligence',
-    text: 'Check PPE, inspect visible cracks and get a second opinion on site photos, with clear guidance instead of guesswork.',
+    icon: MessageSquare,
+    title: 'Cost & site assistant',
+    text: 'Ask quick questions in English or Hindi—like rough budgets per sq ft, material estimates, curing days, or how to use BuildTrack.',
   },
   {
     icon: ShieldCheck,
@@ -115,8 +117,8 @@ const faqs = [
     a: 'The Docker deployment includes a documented MySQL backup script, retention guidance and a restore drill. Ask for the pilot runbook before you go live.',
   },
   {
-    q: 'Does the AI replace an engineer?',
-    a: 'No. AI results are decision support only. Always verify safety or structural findings with a qualified engineer before acting on them.',
+    q: 'Are assistant cost estimates exact?',
+    a: 'No. BuildTrack Assistant gives rough Indian construction ranges and general guidance only. Actual budgets and structural decisions must always be confirmed with a qualified contractor or engineer.',
   },
 ]
 
@@ -159,14 +161,14 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-white text-ink-800">
       <header className="sticky top-0 z-40 border-b border-ink-100 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between px-4 py-3.5 sm:px-6">
           <Logo />
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-ink-600 lg:flex">
+          <nav className="hidden items-center gap-6 text-sm font-medium text-ink-600 lg:flex">
             <a href="#features" className="hover:text-ink-900">Features</a>
             <a href="#roles" className="hover:text-ink-900">For your team</a>
             <a href="#how" className="hover:text-ink-900">How it works</a>
-            <a href="#ai" className="hover:text-ink-900">AI</a>
+            <a href="#estimator" className="hover:text-ink-900">Cost estimator</a>
             <a href="#pricing" className="hover:text-ink-900">Pricing</a>
           </nav>
 
@@ -196,7 +198,7 @@ export default function Landing() {
           <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-brand-400/10 blur-3xl" />
 
-          <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
+          <div className="relative mx-auto grid max-w-[1600px] gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-ink-200">
                 <Sparkles className="h-3.5 w-3.5 text-brand-300" />
@@ -299,7 +301,7 @@ export default function Landing() {
 
         {/* Trust strip */}
         <section className="border-b border-ink-100 bg-ink-50">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-5 text-xs font-medium text-ink-500 sm:px-6 sm:text-sm">
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-5 text-xs font-medium text-ink-500 sm:px-6 sm:text-sm">
             <span className="flex items-center gap-2"><CalendarCheck className="h-4 w-4 text-brand-600" /> Daily attendance</span>
             <span className="flex items-center gap-2"><IndianRupee className="h-4 w-4 text-brand-600" /> Wages and payments</span>
             <span className="flex items-center gap-2"><Package className="h-4 w-4 text-brand-600" /> Materials and stock</span>
@@ -309,7 +311,7 @@ export default function Landing() {
         </section>
 
         {/* Features */}
-        <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <section id="features" className="mx-auto max-w-[1600px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">Everything on site</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
@@ -336,7 +338,7 @@ export default function Landing() {
 
         {/* Roles */}
         <section id="roles" className="bg-ink-50">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-[1600px] px-4 py-16 sm:px-6 sm:py-20">
             <div className="max-w-2xl">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">One project, the right view</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
@@ -363,7 +365,7 @@ export default function Landing() {
         </section>
 
         {/* How it works */}
-        <section id="how" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <section id="how" className="mx-auto max-w-[1600px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">Get running in a day</p>
@@ -406,95 +408,55 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* AI */}
-        <section id="ai" className="bg-ink-900 text-white">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2 lg:items-center">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-ink-200">
-                <Brain className="h-3.5 w-3.5 text-brand-300" />
-                AI Intelligence
-              </span>
-              <h2 className="mt-5 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-                A second set of eyes on every site photo.
+        {/* Transparent cost estimator */}
+        <section id="estimator" className="border-y border-ink-100 bg-ink-50">
+          <div className="mx-auto grid max-w-[1600px] gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+            <div className="lg:sticky lg:top-24">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">Transparent cost estimator</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
+                Know the range before you commit.
               </h2>
-              <p className="mt-4 max-w-xl text-base leading-7 text-ink-300">
-                Upload a site photo and get a structured first look. BuildTrack helps you spot
-                missing safety gear, visible cracks and cost signals before they become surprises.
+              <p className="mt-4 text-base leading-7 text-ink-500">
+                Get a rough Indian residential construction budget from published per-sq-ft bands.
+                Change the area, floors and finish quality to see how the range moves.
               </p>
-
-              <ul className="mt-6 space-y-3 text-sm text-ink-200">
-                {[
-                  'PPE check for helmets and safety vests',
-                  'Crack and surface inspection with next-step guidance',
-                  'INR project valuation ranges from project details',
-                  'Weather-aware site advisories',
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" />
-                    {item}
-                  </li>
-                ))}
+              <ul className="mt-6 space-y-2.5 text-sm leading-6 text-ink-600">
+                <li className="flex gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                  Published ₹/sq ft band for the finish you pick
+                </li>
+                <li className="flex gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                  Rough cement, steel, sand and aggregate quantities
+                </li>
+                <li className="flex gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                  Clear exclusions and assumptions, not a hidden quote
+                </li>
               </ul>
+              <p className="mt-5 text-xs leading-5 text-ink-600">
+                Rough planning guidance only — not a quotation. Confirm final costs with a qualified
+                contractor or engineer.
+              </p>
+            </div>
 
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <CostEstimator
+              action={(
                 <Link
                   to="/register"
                   state={{ from }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-field bg-white px-5 py-2.5 text-sm font-semibold text-ink-800 hover:bg-ink-50"
                 >
-                  Try it in the app
+                  Start with this estimate
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}?subject=BuildTrack%20AI%20demo`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
-                >
-                  Ask for a demo
-                </a>
-              </div>
-            </div>
-
-            <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <Camera className="h-4 w-4 text-brand-300" />
-                  Site photo analysis
-                </div>
-                <span className="rounded-full bg-brand-500/20 px-2.5 py-1 text-[11px] font-medium text-brand-200">
-                  Demo result
-                </span>
-              </div>
-
-              <div className="mt-4 grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl border border-white/10 bg-ink-800">
-                <div className="relative h-full w-full">
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
-                      backgroundSize: '28px 28px',
-                    }}
-                  />
-                  <div className="absolute left-[16%] top-[22%] h-[38%] w-[26%] rounded-md border-2 border-amber-400/80" />
-                  <div className="absolute right-[18%] top-[46%] h-[22%] w-[30%] rounded-md border-2 border-brand-400/80" />
-                  <div className="absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-400/40" />
-                  <div className="absolute inset-x-4 bottom-4 rounded-xl bg-ink-900/90 p-3 text-xs text-ink-200">
-                    <p className="font-medium text-white">2 findings need attention</p>
-                    <p className="mt-1 text-ink-400">1 PPE issue · 1 surface crack · confidence 86%</p>
-                  </div>
-                </div>
-              </div>
-
-              <p className="mt-4 text-xs leading-5 text-ink-400">
-                AI results are decision support only. Always verify safety or structural findings with
-                a qualified engineer before acting on them.
-              </p>
-            </div>
+              )}
+            />
           </div>
         </section>
 
         {/* Pricing */}
-        <section id="pricing" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <section id="pricing" className="mx-auto max-w-[1600px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">Start small</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
@@ -568,7 +530,7 @@ export default function Landing() {
 
         {/* FAQ */}
         <section className="bg-ink-50">
-          <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
             <div className="text-center">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">Questions</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
@@ -591,7 +553,7 @@ export default function Landing() {
         </section>
 
         {/* Final CTA */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <section className="mx-auto max-w-[1600px] px-4 py-16 sm:px-6 sm:py-20">
           <div className="overflow-hidden rounded-3xl bg-ink-900 px-6 py-10 text-center text-white sm:px-10 sm:py-14">
             <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
               Put the next site on a better system.
@@ -621,7 +583,7 @@ export default function Landing() {
       </main>
 
       <footer className="border-t border-ink-200 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-[1600px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Logo />
             <p className="mt-3 max-w-sm text-sm leading-6 text-ink-500">
@@ -636,8 +598,8 @@ export default function Landing() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-400">Product</p>
             <nav className="mt-3 grid gap-2 text-sm text-ink-600">
               <a href="#features" className="hover:text-ink-900">Features</a>
+              <a href="#estimator" className="hover:text-ink-900">Cost estimator</a>
               <a href="#how" className="hover:text-ink-900">How it works</a>
-              <a href="#ai" className="hover:text-ink-900">AI intelligence</a>
               <a href="#pricing" className="hover:text-ink-900">Pilot pricing</a>
             </nav>
           </div>
@@ -653,7 +615,7 @@ export default function Landing() {
         </div>
 
         <div className="border-t border-ink-100">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="mx-auto flex max-w-[1600px] flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p className="text-xs text-ink-400">
               © {new Date().getFullYear()} BuildTrack. All rights reserved.
             </p>
@@ -661,6 +623,7 @@ export default function Landing() {
           </div>
         </div>
       </footer>
+      <AssistantWidget />
     </div>
   )
 }

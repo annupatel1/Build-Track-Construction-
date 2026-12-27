@@ -1,6 +1,7 @@
 package com.construction.construction_management.service;
 
 import com.construction.construction_management.entity.LabourAssignment;
+import com.construction.construction_management.entity.ProjectMemberRole;
 import com.construction.construction_management.entity.Project;
 import com.construction.construction_management.entity.RoleName;
 import com.construction.construction_management.exception.ResourceNotFoundException;
@@ -46,6 +47,11 @@ public class AccessGuard {
         return p.getContractor() != null && p.getContractor().getId() == currentUser.id();
     }
 
+    private boolean isSupervisor(Project p) {
+        return membershipRepository.existsByProjectIdAndUserIdAndActiveTrueAndRole(
+                p.getId(), currentUser.id(), ProjectMemberRole.SUPERVISOR);
+    }
+
     /** Owner, contractor, admin, an assigned labourer, or an accepted engineer member. */
     public Project projectForParticipant(int projectId) {
         Project p = load(projectId);
@@ -67,6 +73,15 @@ public class AccessGuard {
             return p;
         }
         throw new AccessDeniedException("No access to this project's site records");
+    }
+
+    /** Contractor, assigned site supervisor or admin (daily attendance). */
+    public Project projectForAttendanceManage(int projectId) {
+        Project p = load(projectId);
+        if (currentUser.isAdmin() || isContractor(p) || isSupervisor(p)) {
+            return p;
+        }
+        throw new AccessDeniedException("Only the project contractor, assigned supervisor or an admin can mark attendance");
     }
 
     /** Contractor or admin (create/edit tasks, milestones and reports on behalf of the site). */
@@ -124,14 +139,25 @@ public class AccessGuard {
         throw new AccessDeniedException("Only the project's contractor can do this");
     }
 
-    /** Attendance: contractor, the labourer themself, the project owner, or admin. */
+    /** Attendance view: contractor, assigned supervisor, owner, engineer member, labourer themself or admin. */
     public LabourAssignment assignmentForAttendance(int assignmentId) {
         LabourAssignment a = loadAssignment(assignmentId);
         if (currentUser.isAdmin() || isContractor(a.getProject()) || isOwner(a.getProject())
+                || isSupervisor(a.getProject())
+                || membershipRepository.existsByProjectIdAndUserIdAndActiveTrue(a.getProject().getId(), currentUser.id())
                 || a.getLabour().getId() == currentUser.id()) {
             return a;
         }
         throw new AccessDeniedException("No access to this assignment");
+    }
+
+    /** Attendance mark/edit: contractor, assigned supervisor or admin. */
+    public LabourAssignment assignmentForAttendanceManage(int assignmentId) {
+        LabourAssignment a = loadAssignment(assignmentId);
+        if (currentUser.isAdmin() || isContractor(a.getProject()) || isSupervisor(a.getProject())) {
+            return a;
+        }
+        throw new AccessDeniedException("Only the project contractor, assigned supervisor or an admin can mark attendance");
     }
 
     /** Wages are private between contractor and labourer (plus admin). */

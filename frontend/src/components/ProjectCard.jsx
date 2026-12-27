@@ -11,10 +11,14 @@ export default function ProjectCard({ project }) {
   const { t } = useT()
   const { user } = useAuth()
   const isEngineer = user.roleName === 'ENGINEER'
+  const isSupervisor = user.roleName === 'SUPERVISOR'
+  const hideCost = isEngineer || isSupervisor
   // show the "other side" of the project
   const other = user.roleName === 'HOUSE_OWNER'
     ? { label: 'Contractor', name: project.contractor?.name }
-    : { label: 'Owner', name: project.houseOwner?.name || 'Self-managed' }
+    : isSupervisor
+      ? { label: 'Contractor', name: project.contractor?.name || project.houseOwner?.name || 'Self-managed' }
+      : { label: 'Owner', name: project.houseOwner?.name || 'Self-managed' }
 
   return (
     <Link to={`/projects/${project.id}`}>
@@ -28,8 +32,8 @@ export default function ProjectCard({ project }) {
           <p className="flex items-center gap-1.5"><Ruler className="h-4 w-4" /> {formatNumber(project.areaSqFt)} sq ft · {t(LABELS.contractType[project.contractType])}</p>
         </div>
         <div className="mt-3 flex items-end justify-between border-t border-ink-100 pt-3">
-          {isEngineer
-            ? <p className="text-xs text-ink-500">{t('Engineer site access')}</p>
+          {hideCost
+            ? <p className="text-xs text-ink-500">{t(isSupervisor ? 'Supervisor site access' : 'Engineer site access')}</p>
             : (
               <div>
                 <p className="text-xs text-ink-500">{t('Estimated cost')}</p>

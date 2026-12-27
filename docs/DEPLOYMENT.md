@@ -13,12 +13,11 @@ For local development, use `make up`. For staging/pilot sign-off, use
 ## 1. What you need
 
 - A Linux server (Ubuntu 22.04/24.04 or Debian 12 recommended).
-- **2 vCPU and 4 GB RAM** minimum. The AI image is large, and MySQL plus the JVM
-  need headroom. 2 GB may work for a small pilot but is tight.
+- **1–2 vCPU and 2 GB RAM** minimum (4 GB recommended for comfortable headroom).
 - Docker Engine 24+ with Compose v2.
 - A domain name with a DNS **A record** (and AAAA if you use IPv6) pointing at the
   server's public IP.
-- Ports **22, 80 and 443** open. Do not expose 3000, 8080, 8000 or 3306 publicly.
+- Ports **22, 80 and 443** open. Do not expose 3000, 8080 or 3306 publicly.
 - A free mailbox or transactional email account for OTP delivery (Gmail App
   Password or a free SMTP provider). Phone/SMS OTP is optional and paid.
 
@@ -98,10 +97,8 @@ ACME_EMAIL=admin@your-domain.example
 SPRING_PROFILES_ACTIVE=prod
 
 CORS_ORIGINS=https://buildtrack.your-domain.example
-AI_ALLOWED_ORIGINS=https://buildtrack.your-domain.example
 
 VITE_API_URL=https://buildtrack.your-domain.example
-VITE_AI_URL=https://buildtrack.your-domain.example/ai
 VITE_SUPPORT_EMAIL=support@your-domain.example
 
 # Free email OTP (required)
@@ -124,7 +121,7 @@ GEMINI_API_KEY=...
 Notes:
 
 - `DOMAIN` is a hostname only: no `https://`, no trailing slash.
-- `CORS_ORIGINS` and `AI_ALLOWED_ORIGINS` are comma-separated exact origins.
+- `CORS_ORIGINS` is a comma-separated list of exact origins.
   Include the scheme and host, and no trailing slash. Add `http://localhost:3000`
   only if you also test from your laptop against the production API.
 - `VITE_*` values are **baked into the frontend at build time**. After changing
@@ -139,7 +136,7 @@ Notes:
   `CONSOLE` OTP delivery and missing SMTP settings.
 - Run `make prod-check` before starting. It validates the domain, URLs, secrets,
   email/SMTP settings and optional SMS settings.
-- Without `GEMINI_API_KEY`, the AI service runs in clearly labelled demo mode.
+- Without `GEMINI_API_KEY`, the floating BuildTrack Assistant uses its built-in quick guide and INR cost estimator.
 - Never commit `.env`. It is ignored by Git.
 
 ---
@@ -165,14 +162,14 @@ commands below):
 ```bash
 DOMAIN="$(grep -m1 '^DOMAIN=' .env | cut -d= -f2-)"
 curl -fsS "https://$DOMAIN/api/health"
-curl -fsS "https://$DOMAIN/ai/api/health"
+curl -fsS "https://$DOMAIN/api/assistant/status"
 curl -fsSI "https://$DOMAIN/" | head
 ```
 
 Expected:
 
 - Backend health returns `{"status":"UP","database":"UP",...}`.
-- AI health returns a healthy JSON response.
+- Assistant status returns `{"enabled":true,"liveAi":...}`.
 - The site returns `200` and shows the public landing page.
 
 Open `https://$DOMAIN`, create a test account, and complete the email OTP flow.
@@ -307,10 +304,8 @@ docker compose --profile proxy up -d --build
 
 **502 Bad Gateway**
 
-- `docker compose ps` should show backend, frontend and AI as healthy.
+- `docker compose ps` should show backend and frontend as healthy.
 - Check `docker compose logs backend` and `docker compose logs frontend`.
-- The frontend depends on backend health only; a failing AI container does not block
-  the core app, but AI pages will show errors until the AI service is healthy.
 
 **The frontend still calls localhost:8080**
 
@@ -344,10 +339,9 @@ docker compose up -d backend
   `MSG91_AUTH_KEY` and `MSG91_TEMPLATE_ID` with an approved DLT template.
 - If you do not need SMS, leave it disabled; email OTP is free and fully supported.
 
-**AI always returns demo results**
+**Assistant stays in quick guide mode**
 
-`GEMINI_API_KEY` is unset or invalid. Set it, restart the AI service, and check
-`docker compose logs ai`. Demo mode is intentional when no key is configured.
+`GEMINI_API_KEY` is unset or invalid. Add it to `.env`, restart the backend (`docker compose up -d backend`), and check `docker compose logs backend`. Quick guide mode is intentional when no key is configured.
 
 **Database problems**
 
@@ -364,9 +358,9 @@ if you need a SQL client.
 ## 10. Production security checklist
 
 - [ ] Only 22, 80 and 443 are reachable from the internet.
-- [ ] MySQL has no host port; backend, AI and frontend bind to `127.0.0.1` only.
+- [ ] MySQL has no host port; backend and frontend bind to `127.0.0.1` only.
 - [ ] `SPRING_PROFILES_ACTIVE=prod` and strong, distinct secrets.
-- [ ] `CORS_ORIGINS` and `AI_ALLOWED_ORIGINS` contain only real frontend origins.
+- [ ] `CORS_ORIGINS` contains only real frontend origins.
 - [ ] Free email OTP (SMTP) delivery is tested end to end. SMS is optional and paid.
 - [ ] `make prod-check` passes against the production `.env`.
 - [ ] HTTPS works and HSTS is present; HTTP redirects to HTTPS.

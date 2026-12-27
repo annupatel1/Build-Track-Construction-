@@ -83,7 +83,6 @@ require OTP_EMAIL_DELIVERY
 require OTP_PHONE_DELIVERY
 require CORS_ORIGINS
 require VITE_API_URL
-require VITE_AI_URL
 
 [[ "$(value SPRING_PROFILES_ACTIVE)" == "prod" ]] \
   || fail "SPRING_PROFILES_ACTIVE must be prod"
@@ -124,8 +123,6 @@ domain="$(value DOMAIN)"
   || fail "CORS_ORIGINS must include https://$domain"
 [[ "$(value VITE_API_URL)" == "https://$domain" ]] \
   || fail "VITE_API_URL must be https://$domain"
-[[ "$(value VITE_AI_URL)" == "https://$domain/ai" ]] \
-  || fail "VITE_AI_URL must be https://$domain/ai"
 
 # Database credentials must not stay at the example values.
 require_not_placeholder DB_PASSWORD "change-me-database-password"
@@ -133,9 +130,7 @@ require_not_placeholder DB_ROOT_PASSWORD "change-me-root-password"
 
 # Optional settings: warn, do not block.
 [[ -n "$(value GEMINI_API_KEY)" ]] \
-  || warn "GEMINI_API_KEY is empty; AI features will run in demo mode"
-[[ -n "$(value AI_API_KEY)" ]] \
-  || warn "AI_API_KEY is empty; the AI service is reachable without a shared key"
+  || warn "GEMINI_API_KEY is empty; BuildTrack Assistant will use the built-in quick guide"
 [[ "$(value VITE_SUPPORT_EMAIL)" != *example* ]] \
   || warn "VITE_SUPPORT_EMAIL still looks like an example address"
 
@@ -149,7 +144,7 @@ echo "Production preflight passed."
 echo "  Domain: $domain"
 echo "  OTP: email (free); phone: $otp_phone"
 if [[ -n "$(value GEMINI_API_KEY)" ]]; then
-  echo "  AI: live Gemini key set"
+  echo "  Assistant: live Gemini key set"
 else
-  echo "  AI: demo mode (no GEMINI_API_KEY)"
+  echo "  Assistant: built-in quick guide (no GEMINI_API_KEY)"
 fi

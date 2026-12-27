@@ -26,8 +26,8 @@ help:
 	@echo "  make restart      Restart all services"
 	@echo "  make logs         Follow logs"
 	@echo "  make ps           Show service status"
-	@echo "  make health       Call the backend and AI health endpoints"
-	@echo "  make test         Run backend, frontend and AI tests locally"
+	@echo "  make health       Call the backend health endpoint"
+	@echo "  make test         Run backend and frontend tests locally"
 	@echo "  make clean        Remove local build output (not the database volume)"
 	@echo ""
 	@echo "  Production (Caddy HTTPS profile):"
@@ -68,9 +68,6 @@ health:
 	@echo "Backend:"
 	@curl -fsS http://localhost:8080/api/health || echo "backend is not healthy"
 	@echo
-	@echo "AI service:"
-	@curl -fsS http://localhost:8000/api/health || echo "AI service is not healthy"
-	@echo
 
 prod-check:
 	./scripts/prod-preflight.sh
@@ -92,8 +89,7 @@ prod-logs:
 prod-health:
 	@DOMAIN=$$(grep -m1 '^DOMAIN=' .env | cut -d= -f2-); \
 	if [ -z "$$DOMAIN" ]; then echo "Set DOMAIN in .env" >&2; exit 1; fi; \
-	echo "Backend:"; curl -fsS "https://$$DOMAIN/api/health"; echo; \
-	echo "AI service:"; curl -fsS "https://$$DOMAIN/ai/api/health"; echo
+	echo "Backend:"; curl -fsS "https://$$DOMAIN/api/health"; echo
 
 backup:
 	./deploy/backup-mysql.sh
@@ -101,7 +97,6 @@ backup:
 test:
 	cd backend && JAVA_HOME=$${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk} ./mvnw verify
 	cd frontend && npm test && npm run build
-	cd ai_platform && python3 test_suite.py
 
 clean:
 	rm -rf frontend/dist backend/target

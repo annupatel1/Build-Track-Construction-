@@ -1,8 +1,0 @@
--r requirements-api.txt
-
-# Optional Streamlit console (app.py)
-streamlit>=1.40.0
-
-# Current Google Gen AI SDK. The legacy SDK is kept as a fallback for existing installs.
-google-genai>=1.0.0
-google-generativeai>=0.8.3

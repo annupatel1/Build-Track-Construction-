@@ -105,9 +105,22 @@ public class LabourAssignmentServiceImpl implements LabourAssignmentService {
             case LABOUR -> assignmentRepository.findByLabourId(id, pageable);
             case CONTRACTOR -> assignmentRepository.findByProjectContractorId(id, pageable);
             case HOUSE_OWNER -> assignmentRepository.findByProjectHouseOwnerId(id, pageable);
+            case SUPERVISOR -> assignmentRepository.findBySupervisedProjectUserId(id, pageable);
             case ENGINEER -> Page.empty(pageable);
             case ADMIN -> assignmentRepository.findAll(pageable);
         };
-        return page.map(LabourAssignmentResponse::from).getContent();
+        return page.map(this::responseFor).getContent();
+    }
+
+    /** Supervisors can see attendance but not wages or commercial project terms. */
+    private LabourAssignmentResponse responseFor(LabourAssignment assignment) {
+        LabourAssignmentResponse response = LabourAssignmentResponse.from(assignment);
+        if (currentUser.role() == RoleName.SUPERVISOR) {
+            response.setDailyRate(null);
+            response.setAdvanceTaken(null);
+            response.getProject().setRatePerSqFt(null);
+            response.getProject().setTotalEstimatedCost(null);
+        }
+        return response;
     }
 }

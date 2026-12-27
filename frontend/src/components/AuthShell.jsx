@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import Logo from './Logo'
 import LanguageToggle from './LanguageToggle'
 import LegalLinks from './LegalLinks'
+import { BackButton } from './ui'
 import { useT } from '../i18n/LanguageContext'
 
-export default function AuthShell({ title, subtitle, children, footer }) {
+export default function AuthShell({ title, subtitle, children, footer, backTo = '/welcome', backLabel }) {
   const { t } = useT()
   const points = [
     { icon: HardHat, text: 'Daily attendance and wages for every labourer' },
@@ -37,9 +38,12 @@ export default function AuthShell({ title, subtitle, children, footer }) {
       </div>
 
       <div className="flex min-h-screen flex-col px-5 py-6 sm:px-10">
-        <div className="flex items-center justify-between lg:justify-end">
+        <div className="flex items-center justify-between gap-2 lg:justify-end">
           <Link to="/welcome" aria-label="BuildTrack home" className="inline-flex lg:hidden"><Logo /></Link>
-          <LanguageToggle />
+          <div className="flex items-center gap-1">
+            <BackButton to={backTo} label={backLabel} />
+            <LanguageToggle />
+          </div>
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
           <h1 className="text-2xl font-semibold text-ink-900">{title}</h1>

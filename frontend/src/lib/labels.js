@@ -1,6 +1,11 @@
 // English labels for backend enum values. They go through t() so they translate too.
 export const LABELS = {
-  role: { HOUSE_OWNER: 'House owner', CONTRACTOR: 'Contractor', LABOUR: 'Labour', ENGINEER: 'Engineer', ADMIN: 'Admin' },
+  role: { HOUSE_OWNER: 'House owner', CONTRACTOR: 'Contractor', SUPERVISOR: 'Supervisor', LABOUR: 'Labour', ENGINEER: 'Engineer', ADMIN: 'Admin' },
+  contractorService: {
+    NEW_CONSTRUCTION: 'New construction', RENOVATION: 'Renovation', ELECTRICAL: 'Electrical',
+    PLUMBING: 'Plumbing', PAINTING: 'Painting', FINISHING: 'Finishing', OTHER: 'Other work',
+  },
+  quoteStatus: { REQUESTED: 'Waiting for quote', QUOTED: 'Quote received', DECLINED: 'Declined', WITHDRAWN: 'Withdrawn' },
   contractType: { LABOUR_ONLY: 'Labour only', LABOUR_MATERIAL: 'Labour + Material' },
   projectStatus: { ONGOING: 'Ongoing', COMPLETED: 'Completed', ON_HOLD: 'On hold' },
   assignmentStatus: { ASSIGNED: 'Working', COMPLETED: 'Completed', REMOVED: 'Removed' },
@@ -47,6 +52,7 @@ export const STATUS_TONE = {
   TODO: 'neutral', IN_PROGRESS: 'brand', BLOCKED: 'danger', DONE: 'success',
   PLANNED: 'neutral', DELAYED: 'warning',
   ASSIGNED: 'brand', READY_FOR_REVIEW: 'warning', RESOLVED: 'success', REOPENED: 'danger',
+  REQUESTED: 'warning', QUOTED: 'success', DECLINED: 'danger', WITHDRAWN: 'neutral',
   REQUESTED: 'warning', APPROVED: 'success', REJECTED: 'danger',
   ORDERED: 'brand', PARTIALLY_RECEIVED: 'warning', RECEIVED: 'success', FULFILLED: 'success',
   ISSUE: 'brand', RETURN: 'warning', WASTAGE: 'danger', RECEIPT: 'success',
@@ -71,5 +77,8 @@ export const GROUP_STATUS_TONE = {
   },
   stockMovementType: {
     RECEIPT: 'success', ISSUE: 'brand', RETURN: 'warning', WASTAGE: 'danger',
+  },
+  quoteStatus: {
+    REQUESTED: 'warning', QUOTED: 'success', DECLINED: 'danger', WITHDRAWN: 'neutral',
   },
 }

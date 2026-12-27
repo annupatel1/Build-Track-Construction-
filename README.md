@@ -1,6 +1,6 @@
 # BuildTrack — Construction Management Platform
 
-A production-oriented, full-stack construction management platform for **House Owners, Contractors, Labour, and Engineers**. It combines day-to-day site operations (labour, attendance, wages, materials, procurement, progress, issues) with a multimodal **AI Intelligence** service for safety audits, crack diagnostics, INR project valuation, and weather-aware advisories.
+A production-oriented, full-stack construction management platform for **House Owners, Contractors, Labour, and Engineers**. It combines day-to-day site operations (labour, attendance, wages, materials, procurement, progress, issues) with a built-in **BuildTrack Assistant** for quick construction cost estimates, material quantities, and platform help.
 
 ---
 
@@ -8,9 +8,8 @@ A production-oriented, full-stack construction management platform for **House O
 
 | Module | Description | Stack |
 | --- | --- | --- |
-| [`backend/`](backend/) | REST API, JWT auth, role-based access, business rules | Java 21 · Spring Boot 4.1 · Spring Security · JPA · Flyway · MySQL |
-| [`frontend/`](frontend/) | Mobile-first web app (Hindi / English) | React 19 · Vite 8 · Tailwind CSS 4 |
-| [`ai_platform/`](ai_platform/) | Multimodal AI service + Streamlit console | Python 3.12 · FastAPI · Google Gemini |
+| [`backend/`](backend/) | REST API, JWT auth, role-based access, business rules, assistant API | Java 21 · Spring Boot 4.1 · Spring Security · JPA · Flyway · MySQL |
+| [`frontend/`](frontend/) | Mobile-first web app (Hindi / English) + floating assistant | React 19 · Vite 8 · Tailwind CSS 4 |
 
 ---
 
@@ -38,7 +37,7 @@ A production-oriented, full-stack construction management platform for **House O
 - JWT authentication, OTP verification, account suspension, and token revocation
 - Audit trail for financial and status changes
 - In-app notifications, CSV exports, health probe, and request-id correlation
-- Deterministic demo fallback for every AI feature when no Gemini key is configured
+- Floating **BuildTrack Assistant** (built-in Indian cost/material quick guide, with optional server-side Google Gemini integration)
 
 ---
 
@@ -50,13 +49,12 @@ Browser (React + Vite)
    ▼
 Spring Boot API :8080 ──────► MySQL 8 (Flyway migrations)
    │
-   │  optional AI calls
+   │  optional server-side Gemini call
    ▼
-FastAPI AI service :8000 ───► Google Gemini (or deterministic demo mode)
+Google Gemini API (or built-in quick guide)
 ```
 
-- The backend owns all authorization and money math (`BigDecimal` / `DECIMAL`).
-- The AI service is stateless and never stores project data.
+- The backend owns all authorization, money math (`BigDecimal` / `DECIMAL`), and assistant rate limiting.
 - The frontend is a static SPA; API base URLs are configured at build time.
 
 ---
@@ -75,9 +73,8 @@ docker compose up -d --build
 | Web app | http://localhost:3000 |
 | REST API | http://localhost:8080 |
 | API health | http://localhost:8080/api/health |
-| AI service docs | http://localhost:8000/docs |
 
-> Compose uses `GEMINI_API_KEY` for live AI. Without it, every AI feature returns a clearly labelled demonstration result, so the UI remains fully usable. Uploaded site photos are stored in the `uploads-data` Docker volume. See the full [Docker guide](docs/DOCKER.md) for production, Podman, backups, and troubleshooting.
+> Uploaded site photos are stored in the `uploads-data` Docker volume. `GEMINI_API_KEY` is optional: leave it empty to use the built-in construction cost & FAQ quick guide in the floating assistant. See the full [Docker guide](docs/DOCKER.md) for production, Podman, backups, and troubleshooting.
 
 ---
 
@@ -106,7 +103,6 @@ The public traffic path is:
 Internet :80/:443
    └── Caddy (automatic TLS)
         ├── /api/*  -> backend:8080
-        ├── /ai/*   -> ai:8000      (the /ai prefix is stripped)
         └── /*      -> frontend:80
 ```
 
@@ -144,21 +140,6 @@ npm run dev
 
 Open http://localhost:5173.
 
-### 3. AI platform
-
-```bash
-cd ai_platform
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-uvicorn backend_api:app --host 0.0.0.0 --port 8000 --reload
-```
-
-Optional Streamlit console:
-
-```bash
-streamlit run app.py --server.port 8501
-```
-
 ---
 
 ## Configuration
@@ -186,39 +167,33 @@ Run production with `SPRING_PROFILES_ACTIVE=prod`. The app refuses to start with
 | Variable | Purpose |
 | --- | --- |
 | `VITE_API_URL` | Spring Boot API base URL |
-| `VITE_AI_URL` | FastAPI AI base URL |
-| `VITE_AI_API_KEY` | Optional shared key for the AI service |
 | `VITE_SUPPORT_EMAIL` | Support inbox shown on legal pages |
 | `VITE_COLOR_THEME` | `terracotta` (default) or `teal` (legacy); `?theme=teal` previews the legacy palette |
 
-### AI service
+### BuildTrack Assistant (optional)
 
 | Variable | Purpose |
 | --- | --- |
-| `GEMINI_API_KEY` | Google AI key; omit to run in demo mode |
-| `GEMINI_MODEL` | Model name (default `gemini-3.6-flash`) |
-| `AI_ALLOWED_ORIGINS` | Comma-separated browser origins |
-| `AI_API_KEY` | Optional shared key required on AI routes |
+| `GEMINI_API_KEY` | Optional Google Gemini key (server-side only); leave empty to use the built-in quick guide |
+| `GEMINI_MODEL` | Model name (default `gemini-2.5-flash`) |
+| `ASSISTANT_IP_LIMIT_PER_HOUR` | Hourly limit per anonymous IP (default `15`) |
+| `ASSISTANT_USER_LIMIT_PER_HOUR` | Hourly limit per signed-in user (default `30`) |
 
 ---
 
 ## Testing
 
 ```bash
-# Backend: 28 integration/unit tests on H2 with real Flyway migrations
+# Backend: integration/unit tests on H2 with real Flyway migrations
 cd backend && mvn verify
 
-# Frontend: 9 unit tests + production build
+# Frontend: unit tests + production build
 cd frontend && npm ci && npm test && npm run build
-
-# AI platform: unittest + FastAPI TestClient
-cd ai_platform && python test_suite.py
 ```
 
-CI runs all three on every push and pull request (`.github/workflows/ci.yml`).
+CI runs both on every push and pull request (`.github/workflows/ci.yml`).
 The frontend suite covers wage, overtime, project-finance and INR formatting
-helpers; backend integration tests cover the REST and money flows; the AI suite
-covers the FastAPI routes and demo fallbacks.
+helpers; backend integration tests cover the REST, OTP, assistant, and money flows.
 
 ---
 
@@ -242,7 +217,7 @@ Fresh databases run `V1` plus vendor migrations. Existing databases are baseline
 - `AccessGuard` enforces project ownership and role scope on every service call.
 - CSV exports neutralise spreadsheet formula injection.
 - The production profile fails fast on weak secrets or console OTP delivery.
-- Production Compose binds the backend, AI and frontend to `127.0.0.1` only; the
+- Production Compose binds the backend and frontend to `127.0.0.1` only; the
   database is never published. Public traffic enters through the TLS proxy.
 - Report vulnerabilities privately using [SECURITY.md](SECURITY.md).
 
@@ -252,7 +227,6 @@ Fresh databases run `V1` plus vendor migrations. Existing databases are baseline
 
 - [Backend guide](backend/README.md)
 - [Frontend guide](frontend/README.md)
-- [AI platform guide](ai_platform/README.md)
 - [Docker deployment guide](docs/DOCKER.md)
 - [Production deployment guide](docs/DEPLOYMENT.md)
 - [Pilot runbook](docs/PILOT_RUNBOOK.md)

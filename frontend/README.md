@@ -13,8 +13,7 @@ npm run dev
 ```
 
 Open http://localhost:5173. The backend must be running on http://localhost:8080
-(change it by copying `.env.example` to `.env` and editing `VITE_API_URL`). Point
-`VITE_AI_URL` at the FastAPI AI service (default http://localhost:8000), and set
+(change it by copying `.env.example` to `.env` and editing `VITE_API_URL`), and set
 `VITE_SUPPORT_EMAIL` to the monitored pilot inbox shown on `/support` and `/privacy`.
 Set `VITE_COLOR_THEME=teal` to restore the legacy teal palette (or append `?theme=teal`
 to any URL for a one-off preview); the default is `terracotta`.

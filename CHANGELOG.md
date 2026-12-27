@@ -5,6 +5,14 @@ All notable changes to BuildTrack are documented here. The format is based on
 
 ## [Unreleased]
 
+### Removed
+
+- Removed the standalone Python `ai_platform/` service (PPE audit, crack diagnostics,
+  Pollinations 3D render, weather presets, Streamlit console) and the unauthenticated
+  `/ai` page. Replaced with a lightweight floating **BuildTrack Assistant** served
+  from the Spring Boot backend with per-IP/user rate limiting, a transparent built-in
+  INR cost/material quick guide, and optional server-side Google Gemini support.
+
 ### Added
 
 - Public marketing landing page at `/welcome` with features, roles, AI overview,

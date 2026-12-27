@@ -9,6 +9,7 @@ import { LABELS, options } from '../../lib/labels'
 import { formatINR, todayISO } from '../../lib/format'
 import { round2 } from '../../lib/calc'
 import CallButton from '../../components/Contact'
+import CostEstimator from '../../components/CostEstimator'
 import { Alert, Button, Card, Input, PageHeader, Select, Spinner } from '../../components/ui'
 
 export default function NewProject() {
@@ -75,6 +76,7 @@ export default function NewProject() {
       <PageHeader
         title={isOwner ? t('Start a project') : t('New site')}
         subtitle={isOwner ? t('Choose a contractor and enter the project details') : t('Create a site you will run as the contractor')}
+        backTo="/projects"
       />
       <div className={isOwner ? 'grid gap-5 lg:grid-cols-[1fr_1.1fr]' : 'mx-auto max-w-2xl'}>
         {/* 1. contractor (house owner only) */}
@@ -135,6 +137,16 @@ export default function NewProject() {
             <Button type="submit" size="lg" className="w-full" loading={busy}>{t('Create project')}</Button>
           </form>
         </Card>
+
+        <div className={isOwner ? 'lg:col-span-2' : 'mt-5'}>
+          <CostEstimator
+            projectArea={form.areaSqFt}
+            onUseRate={(rate) => {
+              setForm((f) => ({ ...f, ratePerSqFt: String(rate) }))
+              toast.success(t('Rate applied'))
+            }}
+          />
+        </div>
       </div>
     </>
   )

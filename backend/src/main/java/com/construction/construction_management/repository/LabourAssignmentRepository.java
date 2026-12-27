@@ -3,6 +3,7 @@ package com.construction.construction_management.repository;
 import com.construction.construction_management.entity.AssignmentStatus;
 import com.construction.construction_management.entity.LabourAssignment;
 import com.construction.construction_management.entity.Project;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,6 +17,13 @@ public interface LabourAssignmentRepository extends JpaRepository<LabourAssignme
     List<LabourAssignment> findByLabourId(int labourId);
     List<LabourAssignment> findByProjectContractorId(int contractorId);
     List<LabourAssignment> findByProjectHouseOwnerId(int ownerId);
+
+    @EntityGraph(attributePaths = {"labour", "project"})
+    @Query(value = "select a from LabourAssignment a where a.project.id in "
+            + "(select m.project.id from ProjectMembership m where m.user.id = :userId and m.active = true)",
+            countQuery = "select count(a) from LabourAssignment a where a.project.id in "
+                    + "(select m.project.id from ProjectMembership m where m.user.id = :userId and m.active = true)")
+    Page<LabourAssignment> findBySupervisedProjectUserId(@Param("userId") int userId, Pageable pageable);
     Page<LabourAssignment> findByProjectId(int projectId, Pageable pageable);
     Page<LabourAssignment> findByLabourId(int labourId, Pageable pageable);
     Page<LabourAssignment> findByProjectContractorId(int contractorId, Pageable pageable);

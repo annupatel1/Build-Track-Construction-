@@ -53,6 +53,12 @@ services:
       UPLOAD_MAX_REQUEST_SIZE: ${UPLOAD_MAX_REQUEST_SIZE:-12MB}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
       PORT: 8080
+      # Optional Google Gemini key for the built-in BuildTrack Assistant.
+      # When empty, the assistant transparently serves the quick guide estimator.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      ASSISTANT_IP_LIMIT_PER_HOUR: ${ASSISTANT_IP_LIMIT_PER_HOUR:-15}
+      ASSISTANT_USER_LIMIT_PER_HOUR: ${ASSISTANT_USER_LIMIT_PER_HOUR:-30}
     # Reachable on the host only through localhost. In production, Caddy
     # proxies public HTTPS traffic to this service on the Compose network.
     ports:
@@ -70,35 +76,13 @@ services:
     cap_drop:
       - ALL
 
-  ai:
-    build: ./ai_platform
-    restart: unless-stopped
-    environment:
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
-      AI_ALLOWED_ORIGINS: ${AI_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
-      AI_API_KEY: ${AI_API_KEY:-}
-    ports:
-      - "127.0.0.1:8000:8000"
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-
   frontend:
     build:
       context: ./frontend
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
-        VITE_AI_URL: ${VITE_AI_URL:-http://localhost:8000}
-        VITE_AI_API_KEY: ${VITE_AI_API_KEY:-}
         VITE_SUPPORT_EMAIL: ${VITE_SUPPORT_EMAIL:-support@your-domain.example}
+        VITE_WHATSAPP_NUMBER: ${VITE_WHATSAPP_NUMBER:-}
         VITE_COLOR_THEME: ${VITE_COLOR_THEME:-terracotta}
     restart: unless-stopped
     depends_on:

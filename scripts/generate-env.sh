@@ -35,14 +35,14 @@ chmod 600 "$ENV_FILE"
 
 echo "Created $ENV_FILE with generated secrets."
 echo
-echo "Local development (demo mode for AI, OTP codes in logs):"
+echo "Local development (quick guide assistant, OTP codes in logs):"
 echo "  docker compose up --build"
 echo
 echo "For production, also set:"
 echo "  SPRING_PROFILES_ACTIVE=prod"
 echo "  OTP_EMAIL_DELIVERY=EMAIL (free email OTP; set SPRING_MAIL_* and MAIL_FROM)"
 echo "  OTP_PHONE_DELIVERY=DISABLED (optional paid SMS: SMS + MSG91_*)"
-echo "  CORS_ORIGINS, AI_ALLOWED_ORIGINS, VITE_API_URL, VITE_AI_URL to your public URLs"
+echo "  CORS_ORIGINS and VITE_API_URL to your public URLs"
 echo "  DOMAIN and ACME_EMAIL (for the optional Caddy HTTPS proxy)"
 echo
 echo "Validate the production file before starting:"

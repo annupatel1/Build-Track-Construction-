@@ -1,6 +1,7 @@
 package com.construction.construction_management.repository;
 
 import com.construction.construction_management.entity.Project;
+import com.construction.construction_management.entity.ProjectMemberRole;
 import com.construction.construction_management.entity.ProjectMembership;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,11 @@ import java.util.Optional;
 public interface ProjectMembershipRepository extends JpaRepository<ProjectMembership, Integer> {
 
     boolean existsByProjectIdAndUserIdAndActiveTrue(int projectId, int userId);
+
+    boolean existsByProjectIdAndUserIdAndActiveTrueAndRole(int projectId, int userId, ProjectMemberRole role);
+
+    @EntityGraph(attributePaths = "user")
+    List<ProjectMembership> findByProjectIdAndRoleAndActiveTrueOrderByIdAsc(int projectId, ProjectMemberRole role);
 
     Optional<ProjectMembership> findByProjectIdAndUserId(int projectId, int userId);
 

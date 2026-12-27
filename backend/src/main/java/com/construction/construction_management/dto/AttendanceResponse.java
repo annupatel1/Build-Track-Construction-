@@ -17,5 +17,7 @@ public class AttendanceResponse {
     LocalDate date;
     String status;
     BigDecimal overtimeHours;
+    Integer markedById;
+    String markedByName;
 
 }

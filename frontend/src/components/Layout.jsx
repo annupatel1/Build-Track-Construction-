@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import {
-  Building2, ClipboardList, LayoutDashboard, LogOut, PencilRuler, Search, UserPlus, Users, UserCircle, Wrench, Sparkles,
+  Building2, ClipboardList, LayoutDashboard, LogOut, PencilRuler, Search, UserCheck, UserPlus, Users, UserCircle, Wrench,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useT } from '../i18n/LanguageContext'
@@ -10,11 +10,11 @@ import Logo from './Logo'
 import LanguageToggle from './LanguageToggle'
 import NotificationBell from './NotificationBell'
 import LegalLinks from './LegalLinks'
+import AssistantWidget from './AssistantWidget'
 
 const NAV = {
   HOUSE_OWNER: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/ai-intelligence', label: 'AI Intelligence', icon: Sparkles },
     { to: '/projects', label: 'Projects', icon: Building2 },
     { to: '/requirements', label: 'Requirements', icon: ClipboardList },
     { to: '/contractors', label: 'Find contractors', icon: Search },
@@ -23,28 +23,30 @@ const NAV = {
   ],
   CONTRACTOR: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/ai-intelligence', label: 'AI Intelligence', icon: Sparkles },
     { to: '/my-labour', label: 'My labour', icon: Users },
     { to: '/projects', label: 'Projects', icon: Building2 },
     { to: '/requirements', label: 'Requirements', icon: ClipboardList },
+    { to: '/quotes', label: 'Quote requests', icon: ClipboardList },
     { to: '/engineers', label: 'Find engineers', icon: PencilRuler },
     { to: '/invitations', label: 'Invitations', icon: UserPlus },
+    { to: '/contractor-profile', label: 'Contractor profile', icon: UserCircle },
+  ],
+  SUPERVISOR: [
+    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/projects', label: 'Projects', icon: Building2 },
   ],
   LABOUR: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/ai-intelligence', label: 'AI Intelligence', icon: Sparkles },
     { to: '/work', label: 'My work', icon: Wrench },
   ],
   ENGINEER: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/ai-intelligence', label: 'AI Intelligence', icon: Sparkles },
     { to: '/invitations', label: 'Invitations', icon: UserPlus },
     { to: '/projects', label: 'Projects', icon: Building2 },
     { to: '/engineer-profile', label: 'Engineer profile', icon: PencilRuler },
   ],
   ADMIN: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/ai-intelligence', label: 'AI Intelligence', icon: Sparkles },
     { to: '/users', label: 'Users', icon: Users },
     { to: '/projects', label: 'Projects', icon: Building2 },
   ],
@@ -123,6 +125,7 @@ export default function Layout() {
           </NavLink>
         ))}
       </nav>
+      <AssistantWidget liftForMobileNav />
     </div>
   )
 }

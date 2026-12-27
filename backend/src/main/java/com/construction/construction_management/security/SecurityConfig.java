@@ -89,7 +89,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Uploaded site photos are public-by-URL (random UUID) so the browser
                         // can render them without putting a JWT in an image request.
-                        .requestMatchers("/api/auth/**", "/api/health", "/api/files/**", "/error").permitAll()
+                        // The assistant endpoint is public with stricter per-IP rate limiting.
+                        .requestMatchers("/api/auth/**", "/api/health", "/api/files/**", "/api/assistant/**", "/error").permitAll()
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())

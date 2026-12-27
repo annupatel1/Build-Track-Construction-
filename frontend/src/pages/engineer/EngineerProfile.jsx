@@ -78,6 +78,7 @@ export default function EngineerProfile() {
       <PageHeader
         title={t('Engineer profile')}
         subtitle={t('This profile is shown in the engineer directory. Your phone and email are never shown publicly.')}
+        backTo="/"
         actions={profile ? <Link to={`/engineers/${user.id}`}><Button variant="secondary"><ExternalLink className="h-4 w-4" /> {t('View public profile')}</Button></Link> : null}
       />
 

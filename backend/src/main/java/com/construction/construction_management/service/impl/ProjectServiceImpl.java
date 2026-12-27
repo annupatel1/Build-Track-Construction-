@@ -121,7 +121,7 @@ public class ProjectServiceImpl implements ProjectService {
             case HOUSE_OWNER -> projectRepository.findByHouseOwnerId(id, pageable);
             case CONTRACTOR -> projectRepository.findByContractorId(id, pageable);
             case LABOUR -> assignmentRepository.findDistinctProjectsByLabourId(id, pageable);
-            case ENGINEER -> membershipRepository.findDistinctProjectsByUserId(id, pageable);
+            case ENGINEER, SUPERVISOR -> membershipRepository.findDistinctProjectsByUserId(id, pageable);
             case ADMIN -> projectRepository.findAll(pageable);
         };
         return projects.map(this::response).getContent();
@@ -135,7 +135,7 @@ public class ProjectServiceImpl implements ProjectService {
     /** Engineers get scoped site access; commercial terms stay off their payload. */
     private ProjectResponse response(Project project) {
         ProjectResponse response = ProjectResponse.from(project);
-        if (currentUser.role() == RoleName.ENGINEER) {
+        if (currentUser.role() == RoleName.ENGINEER || currentUser.role() == RoleName.SUPERVISOR) {
             response.setRatePerSqFt(null);
             response.setTotalEstimatedCost(null);
         }

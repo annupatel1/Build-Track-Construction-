@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
-  AlertTriangle, Building2, CalendarCheck, ClipboardList, HardHat, IndianRupee, PencilRuler, PlusCircle, Search, UserPlus, Users, Wallet,
+  AlertTriangle, Building2, CalendarCheck, ClipboardList, HardHat, IndianRupee, PencilRuler, PlusCircle, Search, UserCheck, UserCircle, UserPlus, Users, Wallet,
 } from 'lucide-react'
 import api from '../lib/api'
 import useFetch from '../hooks/useFetch'
@@ -11,7 +11,7 @@ import { sum, wageSummary } from '../lib/calc'
 import { LABELS } from '../lib/labels'
 import ProjectCard from '../components/ProjectCard'
 import StatusBadge from '../components/Status'
-import { Button, Card, EmptyState, ErrorState, PageHeader, PageLoader, SectionTitle, StatCard } from '../components/ui'
+import { Alert, Button, Card, EmptyState, ErrorState, PageHeader, PageLoader, SectionTitle, StatCard } from '../components/ui'
 
 const get = (url) => api.get(url).then((r) => r.data)
 
@@ -22,11 +22,12 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title={`${t('Namaste')}, ${first} 👋`} subtitle={t(LABELS.role[user.roleName])} />
+      <PageHeader title={`${t('Namaste')}, ${first}`} subtitle={t(LABELS.role[user.roleName])} />
       {user.roleName === 'HOUSE_OWNER' && <OwnerHome />}
       {user.roleName === 'CONTRACTOR' && <ContractorHome />}
       {user.roleName === 'LABOUR' && <LabourHome />}
       {user.roleName === 'ENGINEER' && <EngineerHome />}
+      {user.roleName === 'SUPERVISOR' && <SupervisorHome />}
       {user.roleName === 'ADMIN' && <AdminHome />}
     </>
   )
@@ -107,11 +108,13 @@ function ContractorHome() {
         <StatCard label={t('Open requirements')} value={requirements.length} icon={ClipboardList} tone="green" />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <QuickLink to="/my-labour" icon={Users} label={t('My labour')} />
         <QuickLink to="/projects/new" icon={PlusCircle} label={t('New site')} />
+        <QuickLink to="/quotes" icon={ClipboardList} label={t('Quote requests')} />
         <QuickLink to="/engineers" icon={PencilRuler} label={t('Find an engineer')} />
         <QuickLink to="/invitations" icon={UserPlus} label={t('Invitations')} />
+        <QuickLink to="/contractor-profile" icon={UserCircle} label={t('Contractor profile')} />
       </div>
 
       <section>
@@ -313,6 +316,55 @@ function EngineerHome() {
   )
 }
 
+
+/* ---------------- Supervisor ---------------- */
+function SupervisorHome() {
+  const { t } = useT()
+  const { data, loading, error, reload } = useFetch(() => get('/api/projects'))
+  if (loading) return <PageLoader />
+  if (error) return <ErrorState message={error} onRetry={reload} />
+  const projects = data || []
+  const active = projects.filter((p) => p.status === 'ONGOING')
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <StatCard label={t('Assigned sites')} value={projects.length} icon={Building2} />
+        <StatCard label={t('Active sites')} value={active.length} icon={CalendarCheck} tone="amber" />
+        <StatCard label={t('Completed sites')} value={projects.filter((p) => p.status === 'COMPLETED').length} icon={UserCheck} tone="green" />
+      </div>
+      <Alert tone="info">
+        {t('You can mark daily attendance for sites assigned to you. Wages and payments are hidden.')}
+      </Alert>
+      <section>
+        <SectionTitle>{t('Your sites')}</SectionTitle>
+        {projects.length === 0 ? (
+          <EmptyState icon={Building2} title={t('No sites assigned yet')}
+            text={t('When an owner or contractor assigns you as site supervisor, their project will appear here.')} />
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {projects.map((p) => (
+              <Card key={p.id} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-semibold text-ink-900">{p.title}</h3>
+                    <p className="mt-1 truncate text-sm text-ink-500">{p.location}</p>
+                  </div>
+                  <StatusBadge group="projectStatus" value={p.status} />
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-ink-100 pt-3">
+                  <Link to={`/projects/${p.id}?tab=attendance`}><Button size="sm"><CalendarCheck className="h-4 w-4" /> {t('Muster roll')}</Button></Link>
+                  <Link to={`/projects/${p.id}`}><Button size="sm" variant="secondary">{t('Open site')}</Button></Link>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
 /* ---------------- Admin ---------------- */
 function AdminHome() {
   const { t } = useT()
@@ -321,10 +373,11 @@ function AdminHome() {
   if (error) return <ErrorState message={error} onRetry={reload} />
   const count = (r) => data.filter((u) => u.roleName === r).length
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
       <StatCard label={t('Total users')} value={data.length} icon={Users} tone="ink" />
       <StatCard label={t('House owners')} value={count('HOUSE_OWNER')} icon={Building2} />
       <StatCard label={t('Contractors')} value={count('CONTRACTOR')} icon={HardHat} tone="amber" />
+      <StatCard label={t('Supervisors')} value={count('SUPERVISOR')} icon={UserCheck} tone="amber" />
       <StatCard label={t('Labour')} value={count('LABOUR')} icon={Users} tone="green" />
       <StatCard label={t('Engineers')} value={count('ENGINEER')} icon={PencilRuler} tone="brand" />
     </div>

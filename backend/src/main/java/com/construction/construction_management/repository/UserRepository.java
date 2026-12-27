@@ -1,5 +1,6 @@
 package com.construction.construction_management.repository;
 
+import com.construction.construction_management.entity.AccountStatus;
 import com.construction.construction_management.entity.RoleName;
 import com.construction.construction_management.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,5 +14,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     boolean existsByPhone(String phone);
     boolean existsByEmail(String email);
     List<User> findByRoleNameAndPhoneVerifiedTrue(RoleName roleName);
+    List<User> findByRoleNameAndAccountStatus(RoleName roleName, AccountStatus accountStatus);
     List<User> findByRoleNameAndCreatedByContractorId(RoleName roleName, int contractorId);
 }

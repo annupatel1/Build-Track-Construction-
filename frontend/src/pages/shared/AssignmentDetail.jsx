@@ -22,7 +22,8 @@ export default function AssignmentDetail() {
   const { t } = useT()
   const role = user.roleName
   const isContractor = role === 'CONTRACTOR'
-  const canSeeWages = role !== 'HOUSE_OWNER'
+  const canMarkAttendance = role === 'CONTRACTOR' || role === 'SUPERVISOR' || role === 'ADMIN'
+  const canSeeWages = role !== 'HOUSE_OWNER' && role !== 'SUPERVISOR'
 
   const { data, loading, error, reload } = useFetch(async () => {
     const mine = await get('/api/assignments')
@@ -57,7 +58,8 @@ export default function AssignmentDetail() {
         <div className="min-w-0">
           <h1 className="text-xl font-semibold text-ink-900 sm:text-2xl">{role === 'LABOUR' ? assignment.project.title : assignment.labour.name}</h1>
           <p className="mt-1 text-sm text-ink-500">
-            {role === 'LABOUR' ? assignment.project.location : assignment.project.title} · {formatINR(assignment.dailyRate)} / {t('day')} · {t('Since')} {formatDate(assignment.assignedDate)}
+            {role === 'LABOUR' ? assignment.project.location : assignment.project.title}
+            {canSeeWages && <> · {formatINR(assignment.dailyRate)} / {t('day')}</>} · {t('Since')} {formatDate(assignment.assignedDate)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -83,7 +85,7 @@ export default function AssignmentDetail() {
         </>
       )}
 
-      {isContractor && active && <MarkAttendance assignment={assignment} attendance={attendance} onDone={reload} />}
+      {canMarkAttendance && active && <MarkAttendance assignment={assignment} attendance={attendance} onDone={reload} />}
 
       <section className="mb-6">
         <SectionTitle>{t('Attendance')}</SectionTitle>

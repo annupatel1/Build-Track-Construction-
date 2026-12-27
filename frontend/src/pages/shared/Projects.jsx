@@ -20,6 +20,7 @@ export default function Projects() {
       <PageHeader
         title={t('Projects')}
         subtitle={t('All your construction projects')}
+        backTo="/"
         actions={canCreate && (
           <Link to="/projects/new"><Button><Plus className="h-4 w-4" /> {isOwner ? t('New project') : t('New site')}</Button></Link>
         )}

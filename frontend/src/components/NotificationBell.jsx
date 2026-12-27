@@ -134,7 +134,7 @@ export default function NotificationBell() {
                     <span className="min-w-0">
                       <span className="block text-sm font-medium text-ink-900">{item.title}</span>
                       {item.body && <span className="mt-0.5 block text-xs leading-5 text-ink-600">{item.body}</span>}
-                      <span className="mt-1 block text-[11px] text-ink-400">{formatDateTime(item.createdAt)}</span>
+                      <span className="mt-1 block text-[11px] text-ink-500">{formatDateTime(item.createdAt)}</span>
                     </span>
                   </div>
                 </Link>

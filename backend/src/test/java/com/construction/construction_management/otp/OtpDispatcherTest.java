@@ -65,6 +65,21 @@ class OtpDispatcherTest {
     }
 
     @Test
+    void emailModeSendsMimeMessageWhenSupported() {
+        JavaMailSender sender = mock(JavaMailSender.class);
+        jakarta.mail.Session session = jakarta.mail.Session.getInstance(new java.util.Properties());
+        jakarta.mail.internet.MimeMessage mimeMessage = new jakarta.mail.internet.MimeMessage(session);
+        when(sender.createMimeMessage()).thenReturn(mimeMessage);
+
+        OtpDispatcher dispatcher = new OtpDispatcher(
+                "DISABLED", "EMAIL", "no-reply@example.com", "", "", provider(sender));
+
+        dispatcher.send(Identifier.email("user@example.com"), OtpPurpose.REGISTER, "654321", 5);
+
+        verify(sender).send(mimeMessage);
+    }
+
+    @Test
     void emailModeWithoutSmtpFailsLoudly() {
         assertThrows(OtpDeliveryException.class, () -> dispatcher("DISABLED", "EMAIL")
                 .send(Identifier.email("dev@example.com"), OtpPurpose.LOGIN, "123456", 5));

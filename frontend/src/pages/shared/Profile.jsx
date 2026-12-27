@@ -48,7 +48,7 @@ export default function Profile() {
 
   return (
     <>
-      <PageHeader title={t('Profile')} />
+      <PageHeader title={t('Profile')} backTo="/" />
       <div className="grid max-w-3xl gap-4">
         <Card className="p-5">
           <div className="flex items-center gap-4">
@@ -83,7 +83,7 @@ export default function Profile() {
               ) : (
                 <div className="space-y-4">
                   <OtpInput value={otp} onChange={setOtp} />
-                  {import.meta.env.DEV && <p className="text-center text-xs text-ink-400">Dev mode: the code is printed in the backend console.</p>}
+                  {import.meta.env.DEV && <p className="text-center text-xs text-ink-500">Dev mode: the code is printed in the backend console.</p>}
                   <div className="flex flex-wrap items-center gap-3">
                     <Button onClick={verify} loading={busy} disabled={otp.length !== 6}>{t('Verify email')}</Button>
                     {left > 0

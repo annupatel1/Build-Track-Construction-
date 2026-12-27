@@ -10,7 +10,7 @@ export default function Work() {
   const { data, loading, error, reload } = useFetch(() => api.get('/api/assignments').then((r) => r.data))
   return (
     <>
-      <PageHeader title={t('My work')} subtitle={t('Sites you are working on')} />
+      <PageHeader title={t('My work')} subtitle={t('Sites you are working on')} backTo="/" />
       {loading ? <PageLoader /> : error ? <ErrorState message={error} onRetry={reload} /> : data.length === 0 ? (
         <EmptyState icon={HardHat} title={t('No work assigned yet')} text={t('When a contractor adds you to a site it will show here.')} />
       ) : (

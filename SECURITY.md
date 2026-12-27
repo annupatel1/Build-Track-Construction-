@@ -77,7 +77,7 @@ For production deployments:
 - terminate TLS at a trusted reverse proxy and redirect HTTP to HTTPS;
 - keep the database off the public internet;
 - use separate, strong `JWT_SECRET` and `OTP_SECRET` values;
-- restrict `CORS_ORIGINS` and `AI_ALLOWED_ORIGINS` to real frontend origins;
+- restrict `CORS_ORIGINS` to real frontend origins;
 - treat uploaded site-photo URLs as sensitive: they are public-by-unguessable-URL so
   they can be rendered in an `<img>` tag, and anyone with the URL can view the image;
 - do not upload identity documents, bank details or other confidential material as a

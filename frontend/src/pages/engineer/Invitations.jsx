@@ -55,6 +55,7 @@ export default function Invitations() {
         subtitle={isEngineer
           ? t('Invitations from owners and contractors. You get project access only after you accept.')
           : t('Invitations you sent to engineers.')}
+        backTo="/"
         actions={canInvite ? <Link to="/engineers"><Button><UserPlus className="h-4 w-4" /> {t('Find engineers')}</Button></Link> : null}
       />
 

@@ -57,7 +57,7 @@ export default function VerifyOtp() {
         {error && <Alert>{error}</Alert>}
         <OtpInput value={otp} onChange={setOtp} />
         {import.meta.env.DEV && (
-          <p className="text-center text-xs text-ink-400">Dev mode: the code is printed in the backend console.</p>
+          <p className="text-center text-xs text-ink-500">Dev mode: the code is printed in the backend console.</p>
         )}
         <Button type="submit" size="lg" className="w-full" loading={busy} disabled={otp.length !== 6}>
           {t('Verify')}

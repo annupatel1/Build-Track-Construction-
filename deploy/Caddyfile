@@ -31,13 +31,6 @@
 		reverse_proxy backend:8080
 	}
 
-	# AI service. The frontend is built with VITE_AI_URL=https://DOMAIN/ai.
-	# handle_path strips the /ai prefix before forwarding:
-	#   /ai/api/health -> ai:8000/api/health
-	handle_path /ai/* {
-		reverse_proxy ai:8000
-	}
-
 	# Static React single-page app.
 	handle {
 		reverse_proxy frontend:80

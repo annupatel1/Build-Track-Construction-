@@ -1,5 +1,6 @@
 package com.construction.construction_management.controller;
 
+import com.construction.construction_management.dto.ContractorDirectoryResponse;
 import com.construction.construction_management.dto.CreateLabourRequest;
 import com.construction.construction_management.dto.DirectoryUserResponse;
 import com.construction.construction_management.entity.Role;
@@ -10,11 +11,13 @@ import com.construction.construction_management.exception.ResourceNotFoundExcept
 import com.construction.construction_management.repository.RoleRepository;
 import com.construction.construction_management.repository.UserRepository;
 import com.construction.construction_management.security.CurrentUser;
+import com.construction.construction_management.service.ContractorProfileService;
 import com.construction.construction_management.util.Pages;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,22 +32,33 @@ public class DirectoryController {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final CurrentUser currentUser;
+    private final ContractorProfileService contractorProfileService;
 
     public DirectoryController(UserRepository userRepository,
                                RoleRepository roleRepository,
-                               CurrentUser currentUser) {
+                               CurrentUser currentUser,
+                               ContractorProfileService contractorProfileService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.currentUser = currentUser;
+        this.contractorProfileService = contractorProfileService;
     }
 
     @PreAuthorize("hasAnyRole('HOUSE_OWNER','ADMIN')")
     @GetMapping("/contractors")
-    public List<DirectoryUserResponse> contractors(
+    public List<ContractorDirectoryResponse> contractors(
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String service,
+            @RequestParam(required = false) Integer minExperience,
+            @RequestParam(required = false) BigDecimal maxRate,
+            @RequestParam(required = false) Boolean available,
+            @RequestParam(required = false) Boolean verified,
+            @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
-        return search(RoleName.CONTRACTOR, q, false, page, size);
+        return contractorProfileService.search(q, city, service, minExperience, maxRate,
+                available, verified, sort, Pages.of(page, size));
     }
 
     /** Registered labourers plus the workers this contractor has added themselves. */
@@ -54,7 +68,7 @@ public class DirectoryController {
             @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
-        return search(RoleName.LABOUR, q, currentUser.role() == RoleName.CONTRACTOR, page, size);
+        return searchUsers(RoleName.LABOUR, q, currentUser.role() == RoleName.CONTRACTOR, page, size);
     }
 
     /**
@@ -103,8 +117,8 @@ public class DirectoryController {
     }
 
     /** q matches name or address (city / area), case-insensitive. */
-    private List<DirectoryUserResponse> search(RoleName role, String q, boolean includeOwnWorkers,
-                                               int page, int size) {
+    private List<DirectoryUserResponse> searchUsers(RoleName role, String q, boolean includeOwnWorkers,
+                                                    int page, int size) {
         var pageable = Pages.of(page, size);
         Map<Integer, User> found = new LinkedHashMap<>();
         userRepository.findByRoleNameAndPhoneVerifiedTrue(role)

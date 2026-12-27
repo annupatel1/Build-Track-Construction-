@@ -31,6 +31,7 @@ export default function EngineerDirectory() {
       <PageHeader
         title={t('Find engineers')}
         subtitle={t('Search engineers by city, specialty, experience and availability. Contact details stay private until they accept an invitation.')}
+        backTo="/"
       />
 
       <Card className="mb-5 p-4">

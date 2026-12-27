@@ -5,8 +5,7 @@ BuildTrack ships with a complete multi-container setup:
 | Container | Image build | Host port | Purpose |
 | --- | --- | --- | --- |
 | `db` | `mysql:8.4` | internal | MySQL database with a persistent volume |
-| `backend` | [`backend/Dockerfile`](../backend/Dockerfile) | `127.0.0.1:8080` | Spring Boot REST API and site-photo storage |
-| `ai` | [`ai_platform/Dockerfile`](../ai_platform/Dockerfile) | `127.0.0.1:8000` | FastAPI AI service |
+| `backend` | [`backend/Dockerfile`](../backend/Dockerfile) | `127.0.0.1:8080` | Spring Boot REST API, assistant endpoint, and site-photo storage |
 | `frontend` | [`frontend/Dockerfile`](../frontend/Dockerfile) | `127.0.0.1:3000` | React app served by Nginx |
 | `caddy` | `caddy:2.8-alpine` | `80`, `443` | Optional automatic HTTPS reverse proxy (`proxy` profile) |
 
@@ -18,8 +17,8 @@ through Caddy on ports 80/443; the database is never published.
 ## Prerequisites
 
 - **Docker Engine 24+** with **Docker Compose v2** (`docker compose version`)
-- **4 GB RAM** recommended (MySQL + JVM + AI service)
-- Local ports `3000`, `8080`, and `8000` free on the host (bound to localhost)
+- **2 GB RAM** minimum (MySQL + JVM)
+- Local ports `3000` and `8080` free on the host (bound to localhost)
 - For production HTTPS: ports `80` and `443` open, and a DNS name pointing at the server
 
 Podman works too — see the [Podman section](#podman).
@@ -56,13 +55,12 @@ Open:
 | Web app | http://localhost:3000 |
 | REST API | http://localhost:8080 |
 | API health | http://localhost:8080/api/health |
-| AI docs | http://localhost:8000/docs |
 
 In this default setup:
 
 - Free email OTP codes are printed in the backend logs (`OTP_EMAIL_DELIVERY=CONSOLE`).
   Phone/SMS OTP is disabled by default (`OTP_PHONE_DELIVERY=DISABLED`).
-- AI runs in deterministic demo mode until `GEMINI_API_KEY` is set.
+- The floating BuildTrack Assistant uses its built-in quick guide until `GEMINI_API_KEY` is set.
 - The database is reachable only inside the Compose network.
 - Site photos are written to the `uploads-data` volume, not inside the image.
 
@@ -70,7 +68,6 @@ Watch the logs:
 
 ```bash
 docker compose logs -f backend
-docker compose logs -f ai
 ```
 
 Stop everything:
@@ -127,8 +124,8 @@ make down       # stop containers (keeps the database volume)
 make restart    # restart services
 make logs       # follow logs
 make ps         # show service status
-make health     # call the backend and AI health endpoints
-make test       # run backend, frontend and AI tests locally
+make health     # call the backend health endpoint
+make test       # run backend and frontend tests locally
 make backup     # archive MySQL and uploaded site photos
 make clean      # remove local build output
 ```
@@ -139,7 +136,6 @@ make clean      # remove local build output
 
 ```bash
 docker build -t buildtrack-backend ./backend
-docker build -t buildtrack-ai ./ai_platform
 docker build -t buildtrack-frontend ./frontend
 ```
 
@@ -151,13 +147,6 @@ docker run --rm -p 127.0.0.1:8080:8080 \
   -e DB_USERNAME=root -e DB_PASSWORD=root \
   -e JWT_SECRET="$(openssl rand -hex 32)" \
   buildtrack-backend
-```
-
-Run the AI service alone:
-
-```bash
-docker run --rm -p 127.0.0.1:8000:8000 -e GEMINI_API_KEY=your-key buildtrack-ai
-curl -fsS http://localhost:8000/api/health
 ```
 
 ---
@@ -173,11 +162,9 @@ ACME_EMAIL=admin@example.com
 
 SPRING_PROFILES_ACTIVE=prod
 
-# One public origin for the app, API and AI service
+# One public origin for the app and API
 CORS_ORIGINS=https://buildtrack.example.com
-AI_ALLOWED_ORIGINS=https://buildtrack.example.com
 VITE_API_URL=https://buildtrack.example.com
-VITE_AI_URL=https://buildtrack.example.com/ai
 
 # Email OTP (free and required in production)
 OTP_EMAIL_DELIVERY=EMAIL
@@ -193,7 +180,7 @@ OTP_PHONE_DELIVERY=DISABLED
 # MSG91_AUTH_KEY=...
 # MSG91_TEMPLATE_ID=...
 
-# AI (optional; leave empty for demo mode)
+# Assistant (optional; leave empty for the built-in quick guide)
 GEMINI_API_KEY=...
 ```
 
@@ -204,7 +191,7 @@ docker compose logs -f caddy
 # or: make prod-logs
 DOMAIN="$(grep -m1 '^DOMAIN=' .env | cut -d= -f2-)"
 curl -fsS "https://$DOMAIN/api/health"
-curl -fsS "https://$DOMAIN/ai/api/health"
+curl -fsS "https://$DOMAIN/api/assistant/status"
 # or: make prod-health
 ```
 
@@ -220,7 +207,7 @@ Email OTP is free: a Gmail App Password or a free transactional provider works.
 Phone/SMS OTP stays optional and paid.
 
 If you use an external reverse proxy instead of the built-in Caddy profile, point it
-at `127.0.0.1:3000` (frontend), `127.0.0.1:8080` (API) and `127.0.0.1:8000` (AI),
+at `127.0.0.1:3000` (frontend) and `127.0.0.1:8080` (API),
 and set the public `VITE_*` URLs before building the frontend.
 
 See the full [production deployment guide](DEPLOYMENT.md) for server setup, DNS,
@@ -232,7 +219,7 @@ firewall rules, backups, updates and rollback.
 - Keep the database off the host network (the Compose file already does this).
 - Use the built-in [backup script](../deploy/backup-mysql.sh) and copy both the SQL
   and uploads archives off-server.
-- If you set `AI_API_KEY`, either build the frontend with `VITE_AI_API_KEY` (the key is visible in the browser bundle) or, preferably, add the header in your reverse proxy.
+- Keep `GEMINI_API_KEY` on the backend only (never pass it as a `VITE_*` variable).
 - Rotate `JWT_SECRET` / `OTP_SECRET` through your secret manager, not by editing the image.
 
 ---
@@ -262,7 +249,7 @@ Rootless Podman works for the local stack because the published application port
 above 1024. Caddy needs ports 80/443, which rootless Podman cannot bind by default; use
 rootful Podman for the production proxy, or map Caddy to high ports such as
 `8080:80` and `8443:443` and put another TLS terminator in front. If your environment
-blocks rootless port binding, map `3000`, `8080`, and `8000` to different host ports in
+blocks rootless port binding, map `3000` and `8080` to different host ports in
 `docker-compose.yml`.
 
 > Podman's default OCI image format drops `HEALTHCHECK` directives. The Compose-level
@@ -277,7 +264,6 @@ blocks rootless port binding, map `3000`, `8080`, and `8000` to different host p
 
 ```bash
 docker compose logs backend
-docker compose logs ai
 docker compose logs db
 ```
 
@@ -291,7 +277,7 @@ Common causes:
 **Port already in use**
 
 ```bash
-ss -ltnp | grep -E '3000|8080|8000'
+ss -ltnp | grep -E '3000|8080'
 ```
 
 Change the host side of the port mapping in `docker-compose.yml`. Keep the
@@ -308,7 +294,7 @@ docker compose up -d --build
 **Rebuild after a dependency change**
 
 ```bash
-docker compose build --no-cache backend frontend ai
+docker compose build --no-cache backend frontend
 docker compose up -d
 ```
 
@@ -316,5 +302,5 @@ docker compose up -d
 
 ## CI image builds
 
-`.github/workflows/ci.yml` validates the Compose file and builds all three images on every push
+`.github/workflows/ci.yml` validates the Compose file and builds both Docker images on every push
 and pull request, so Dockerfile regressions are caught before release.

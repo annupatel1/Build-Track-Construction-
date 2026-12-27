@@ -14,10 +14,12 @@ import ProjectDetail from './pages/shared/ProjectDetail'
 import AssignmentDetail from './pages/shared/AssignmentDetail'
 import Requirements from './pages/shared/Requirements'
 import Profile from './pages/shared/Profile'
-import AIIntelligence from './pages/shared/AIIntelligence'
 import { Contractors, Labourers } from './pages/shared/Directory'
 import NewProject from './pages/owner/NewProject'
 import NewRequirement from './pages/owner/NewRequirement'
+import RequirementContractors from './pages/owner/RequirementContractors'
+import QuoteRequests from './pages/contractor/QuoteRequests'
+import ContractorProfile from './pages/contractor/ContractorProfile'
 import Work from './pages/labour/Work'
 import MyLabour from './pages/contractor/MyLabour'
 import AdminUsers from './pages/admin/AdminUsers'
@@ -34,7 +36,6 @@ export default function App() {
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfUse />} />
       <Route path="/support" element={<Support />} />
-      <Route path="/ai" element={<AIIntelligence />} />
 
       <Route element={<PublicOnly />}>
         <Route path="/welcome" element={<Landing />} />
@@ -47,7 +48,6 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/ai-intelligence" element={<AIIntelligence />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:id" element={<ProjectDetail />} />
@@ -73,6 +73,7 @@ export default function App() {
 
           <Route element={<RequireRole roles={['HOUSE_OWNER']} />}>
             <Route path="/requirements/new" element={<NewRequirement />} />
+            <Route path="/requirements/:id/contractors" element={<RequirementContractors />} />
             <Route path="/contractors" element={<Contractors />} />
           </Route>
 
@@ -82,6 +83,8 @@ export default function App() {
 
           <Route element={<RequireRole roles={['CONTRACTOR']} />}>
             <Route path="/my-labour" element={<MyLabour />} />
+            <Route path="/quotes" element={<QuoteRequests />} />
+            <Route path="/contractor-profile" element={<ContractorProfile />} />
           </Route>
 
           <Route element={<RequireRole roles={['CONTRACTOR', 'ADMIN']} />}>

@@ -9,7 +9,7 @@ export default function AdminUsers() {
   const { data, loading, error, reload } = useFetch(() => api.get('/api/users').then((r) => r.data))
   return (
     <>
-      <PageHeader title={t('Users')} subtitle={t('Everyone registered on the platform')} />
+      <PageHeader title={t('Users')} subtitle={t('Everyone registered on the platform')} backTo="/" />
       {loading ? <PageLoader /> : error ? <ErrorState message={error} onRetry={reload} /> : (
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
